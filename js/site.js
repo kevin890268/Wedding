@@ -104,7 +104,10 @@ var dateOK  = !isNaN(startAt.getTime());
 
   row('時間',
     '<span class="big">' + (D.ceremony || '') + ' 觀禮</span>' +
-    '<span class="sub">' + (D.seating ? D.seating + ' 入席' : '') + '</span>');
+    '<span class="sub">' + [
+      D.reception ? D.reception + ' 開放入場' : '',
+      D.seating ? D.seating + ' 入席' : ''
+    ].filter(Boolean).join(' · ') + '</span>');
 
   var place = '<span class="big">' + esc(V.name || '') + (V.hall ? '　' + esc(V.hall) : '') + '</span>';
   place += '<span class="sub">' + (V.address ? esc(V.address) : tbd) + '</span>';
@@ -118,6 +121,23 @@ var dateOK  = !isNaN(startAt.getTime());
   var transit = (V.transit || []).filter(Boolean);
   row('交通', transit.length ? transit.map(esc).join('<br>') : tbd);
   row('停車', V.parking ? esc(V.parking) : tbd);
+
+  /* 接駁：發車時間定案前只說會用 LINE 通知，不放暫定時間 */
+  var SH = S.shuttle;
+  if (SH && SH.from) {
+    var route = esc(SH.from) + ' ⇄ ' + esc(V.name || '會場');
+    var times = [
+      SH.go   ? '去程 ' + esc(SH.go) + ' 發車' : '',
+      SH.back ? '回程 ' + esc(SH.back) + ' 發車' : ''
+    ].filter(Boolean).join(' · ');
+    var sh = '<span class="big">' + route + '</span>';
+    if (times) {
+      sh += '<span class="sub">' + times + (SH.meet ? '<br>集合地點：' + esc(SH.meet) : '') + '</span>';
+    } else {
+      sh += '<span class="sub">如需搭乘，敬請於出席回覆中登記；發車時間與集合地點確定後，我們將以 LINE 通知您</span>';
+    }
+    row('接駁', sh);
+  }
 
   /* 地圖是加分項；沒有地址就只用店名查詢 */
   var q = V.address || V.mapQuery || V.name;

@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>川門子 · 婚禮場地規劃</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --ink:#1B2340; --paper:#F2EBDD; --paper-2:#E9E0CE; --line:#CFC3AA;
+  --thread:#C7343F; --gold:#C9A227; --muted:#6B6F80;
+  --table:#C0675E; --main:#5E2A25; --zone:rgba(199,52,63,.13);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.6}
+header{padding:20px 24px 8px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline}
+header h1{margin:0;font-size:22px;font-weight:600;letter-spacing:.05em}
+header .sub{color:var(--muted);font-size:14px}
+header .ver{font-size:12px;color:#fff;background:var(--gold);border-radius:999px;padding:1px 10px}
+main{padding:0 24px 40px;display:grid;gap:24px}
+section{background:#FBF7EF;border:1px solid var(--line);border-radius:10px;padding:16px}
+section h2{margin:0 0 4px;font-size:17px}
+.note{color:var(--muted);font-size:13px;margin:0 0 12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+@media (max-width:900px){.row{grid-template-columns:1fr}}
+#map{height:520px;border-radius:8px;border:1px solid var(--line)}
+.panel{font-size:14px}
+.panel h3{margin:0 0 6px;font-size:14px;color:var(--muted);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+button,.btn{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;color:var(--ink);
+  border-radius:999px;padding:4px 12px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.danger{color:var(--thread)}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.legend li{display:flex;gap:8px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.pin{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;
+  box-shadow:0 1px 4px rgba(0,0,0,.4);display:grid;place-items:center}
+.pin span{transform:rotate(45deg);color:#fff;font-size:12px;font-weight:700}
+.leaflet-tooltip.lbl{background:rgba(27,35,64,.88);color:#fff;border:0;font-size:12px;padding:2px 6px}
+.leaflet-tooltip.lbl::before{display:none}
+/* 平面圖 */
+#floorWrap{align-self:start;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden;touch-action:none}
+#floor{width:100%;height:auto;display:block;user-select:none}
+#floor text{font-family:"Noto Sans TC",sans-serif;pointer-events:none}
+.tbl{cursor:pointer}
+.tbl.sel circle{stroke:var(--gold);stroke-width:5}
+.item{cursor:grab}
+.item.sel rect,.item.sel circle{stroke:var(--gold);stroke-width:4}
+.struct{cursor:grab}
+.struct.sel .ol{stroke:var(--gold);stroke-width:4}
+.handle{fill:var(--gold);stroke:#fff;stroke-width:3;cursor:nwse-resize}
+.handle.corner{cursor:move}
+.handle.rot{cursor:grab}
+.rot-line{stroke:var(--gold);stroke-width:2;stroke-dasharray:4 3;pointer-events:none}
+.zone{fill:transparent;transition:fill .2s;pointer-events:none}
+.zone.hot{fill:var(--zone)}
+.zone-lbl{font-size:15px;fill:var(--thread);font-weight:700}
+table.slot{width:100%;border-collapse:collapse;font-size:13px}
+table.slot td{border-top:1px solid var(--line);padding:5px 4px;vertical-align:top}
+table.slot td:first-child{white-space:nowrap;color:var(--muted);width:6.5em}
+table.slot tr.hot td{background:#FBEFEA}
+.field{display:grid;gap:4px;margin:8px 0}
+.field input{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--line);border-radius:6px}
+.muted{color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+footer{padding:0 24px 32px;color:var(--muted);font-size:12px}
+.sub-h{margin:18px 0 8px;font-size:15px}
+table.bus{width:100%;border-collapse:collapse;font-size:13px}
+table.bus th{text-align:left;font-weight:500;color:var(--muted);border-bottom:1px solid var(--line);padding:5px 6px}
+table.bus td{border-bottom:1px solid var(--line);padding:6px;vertical-align:top}
+table.bus td:first-child{white-space:nowrap}
+</style>
+</head>
+<body>
+<header>
+  <h1>川門子 · 婚禮場地規劃</h1>
+  <span class="sub">2027.04.17 午宴 · 紫豔廳 25 桌 · 內部用，不對賓客公開</span>
+  <span class="ver"></span>
+  <a class="sub" href="snapshot.html">看截圖版 →</a>
+</header>
+
+<main>
+  <!-- ========== 1 空拍 ========== -->
+  <section>
+    <h2>① 空拍：停車場、入口、接駁車</h2>
+    <p class="note">標記位置是從衛星圖<strong>推測</strong>的，請拖曳到正確位置；改過的位置會自動存在這台裝置。</p>
+    <div class="row">
+      <div id="map"></div>
+      <div class="panel">
+        <h3>標記</h3>
+        <ul class="legend" id="pinLegend"></ul>
+        <p class="note" style="margin-top:12px">點標記可看說明。<br>
+          <a href="https://www.google.com/maps/search/?api=1&query=25.0414481,121.2844998" target="_blank" rel="noopener">在 Google 地圖開啟</a></p>
+      </div>
+    </div>
+
+    <h3 class="sub-h">附近公車</h3>
+    <table class="bus">
+      <thead><tr><th>要去</th><th>搭</th><th>上下車站牌</th><th>說明</th></tr></thead>
+      <tbody>
+        <tr><td>高鐵桃園站</td><td><b>302</b></td><td>奉化南順一街口</td><td>桃園客運；高鐵站 → 這裡約 31 分鐘直達，下車步行約 130 公尺</td></tr>
+        <tr><td>高鐵桃園站</td><td><b>302A</b></td><td>南竹奉化路口</td><td>桃園客運；高鐵桃園站 ⇄ 蘆竹區公所</td></tr>
+        <tr><td>桃園火車站</td><td><b>302</b></td><td>奉化南順一街口</td><td>另一端是桃園客運桃園總站，在桃園火車站旁。<b>302A 不到桃園火車站</b></td></tr>
+        <tr><td>台北</td><td><b>5250A／B／C</b></td><td>奉化南順一街口［亞通］</td><td>亞通客運；走國道一號，經捷運民權西路站、中山國小站，終點松山機場，<b>不到台北車站</b>。5250 本線經台茂，不停這站。有預約班次</td></tr>
+      </tbody>
+    </table>
+
+    <table class="bus" style="margin-top:12px">
+      <thead><tr><th>站牌</th><th>經過的公車（Google 地圖）</th></tr></thead>
+      <tbody>
+        <tr><td>南竹奉化路口</td><td>302A、708A</td></tr>
+        <tr><td>奉化南順一街口</td><td>13（龍壽南竹幹線）、13A、302、309、708A、729A、GR、L303（棕左線）</td></tr>
+        <tr><td>奉化南順一街口［亞通］</td><td>5250A（臺北市公車站表已查證）；5250B、5250C 也走奉化路，有沒有停這站待確認</td></tr>
+      </tbody>
+    </table>
+
+    <ul class="note" style="margin:10px 0 0;padding-left:18px">
+      <li>每個站牌在馬路兩側各有一個，哪一側往高鐵、哪一側往台北，要到現場確認。</li>
+      <li>302、302A、5250A 的起訖與停靠站已查證；其他路線（13、13A、309、708A、729A、GR、L303）只確認會停這兩站，往哪裡沒有查證。</li>
+      <li>週六班次、首末班要查時刻表；桃園客運公告部分班次會臨時減班。</li>
+      <li>站牌座標取自 Google 地圖，這張衛星圖是另一家的影像，可能有點偏移，看到不對就拖曳修正。</li>
+    </ul>
+  </section>
+
+  <!-- ========== 2 平面圖 ========== -->
+  <section>
+    <h2>② 2F 紫豔廳平面圖（25 桌）</h2>
+    <p class="note">依餐廳桌圖「2026新紫豔桌圖25桌-1」重畫，沒有比例尺。廳外的梯形區、廁所、樓梯是依新人描述畫的。<br>
+      <b>怎麼調：</b>直接按住拖曳就能移動；點一下選取後，拉<b>右下角的金色方塊</b>改大小、拉<b>上方的金色圓點</b>旋轉；梯形區選取後，拉<b>四個金色圓點</b>改形狀。點桌子可寫備註。</p>
+    <div class="row">
+      <div id="floorWrap"><svg id="floor" viewBox="0 0 1134 1000"></svg></div>
+      <div class="panel">
+        <h3>時段：看誰在哪一區</h3>
+        <div class="chips" id="slotBtns"></div>
+        <table class="slot" id="slotTable"></table>
+
+        <h3 style="margin-top:16px">加入物品</h3>
+        <div class="chips" id="palette"></div>
+
+        <div id="selBox" hidden>
+          <h3 id="selTitle">選取中</h3>
+          <p class="note" id="selHint"></p>
+          <div class="field" id="selField"><label for="selLabel" id="selKind"></label>
+            <input id="selLabel" placeholder="備註，例如「男方同事」"></div>
+          <div class="bar">
+            <button id="selRot" hidden>轉 90°</button>
+            <button id="selRot0" hidden>轉正</button>
+            <button id="selFlipX" hidden>左右翻轉</button>
+            <button id="selFlipY" hidden>上下翻轉</button>
+            <button class="danger" id="selDel" hidden>從圖中移除</button>
+            <button id="selDone">完成</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>③ 存檔</h2>
+    <p class="note">每次拖曳、寫備註都會自動存檔；也可以按「儲存」手動存一次。存檔在這台裝置的瀏覽器裡，換裝置或換瀏覽器看不到。</p>
+    <div class="bar">
+      <button id="btnSave">儲存</button>
+      <button class="danger" id="btnReset">全部恢復預設</button>
+      <span class="muted" id="saveMsg"></span>
+    </div>
+  </section>
+</main>
+
+<footer>空拍影像：Esri World Imagery。時段與分工的文字說明見 repo 的 zone2-chuanmenzi.md、day-of.md。</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="plan-core.js"></script>
+<script>
+(function(){
+'use strict';
+
+var P = window.PLAN;
+document.querySelector('header .ver').textContent = P.VERSION.name + ' · ' + P.VERSION.date;
+var PINS = P.PINS, TABLES = P.TABLES, KINDS = P.KINDS, ZONES = P.ZONES, AREA_NAMES = P.AREA_NAMES, SLOTS = P.SLOTS;
+
+/* =====================================================================
+   狀態（localStorage，格式見 plan-core.js）
+   ===================================================================== */
+var KEY = P.KEY;
+var fresh = P.freshState;
+var S = P.loadState();
+/* 存檔：寫進 localStorage，並記下時間顯示在「存檔」區 */
+function save(){
+  S.savedAt = new Date().toISOString();
+  var ok = true;
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ ok = false; }
+  showSaved(ok);
+}
+function showSaved(ok){
+  var m = document.getElementById('saveMsg');
+  if (ok === false) { m.textContent = '存檔失敗：這個瀏覽器不允許儲存（例如無痕模式）'; return; }
+  if (!S.savedAt) { m.textContent = '尚未存檔'; return; }
+  var d = new Date(S.savedAt), p = function(n){ return n < 10 ? '0'+n : n; };
+  m.textContent = '已儲存 · ' + (d.getMonth()+1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+
+/* =====================================================================
+   ① 空拍
+   ===================================================================== */
+var map, markers = {};
+function initMap(){
+  if (!window.L) { document.getElementById('map').innerHTML = '<p class="note" style="padding:16px">地圖載入失敗（需要網路）。</p>'; return; }
+  map = L.map('map', { zoomControl:true }).setView([25.04185,121.2840], 19);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom:20, maxNativeZoom:19, attribution:'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics'
+  }).addTo(map);
+  var legend = document.getElementById('pinLegend');
+  PINS.forEach(function(p){
+    var ll = S.pins[p.id] || p.ll;
+    var icon = L.divIcon({ className:'', iconSize:[26,26], iconAnchor:[13,26],
+      html:'<div class="pin" style="background:'+p.color+'"><span>'+esc(p.tag)+'</span></div>' });
+    var m = L.marker(ll, { icon:icon, draggable:true }).addTo(map);
+    m.bindTooltip(p.label, { permanent:true, direction:'right', offset:[10,-14], className:'lbl' });
+    m.bindPopup('<strong>'+esc(p.label)+'</strong><br>'+esc(p.note)+'<br><span style="color:#888">'+(S.pins[p.id]?'已手動調整':'推測位置')+'</span>');
+    m.on('dragend', function(){ var c = m.getLatLng(); S.pins[p.id] = [+c.lat.toFixed(6), +c.lng.toFixed(6)]; save(); });
+    markers[p.id] = m;
+    var li = document.createElement('li');
+    li.innerHTML = '<span class="dot" style="background:'+p.color+'"></span>'+esc(p.label);
+    li.style.cursor = 'pointer';
+    li.onclick = function(){ map.panTo(m.getLatLng()); m.openPopup(); };
+    legend.appendChild(li);
+  });
+  /* 一開始把所有標記都框進畫面 */
+  map.fitBounds(L.latLngBounds(PINS.map(function(p){ return markers[p.id].getLatLng(); })), { padding:[40,40], maxZoom:19 });
+}
+
+/* =====================================================================
+   ② 平面圖
+   ===================================================================== */
+var svg = document.getElementById('floor');
+var FW = P.FLOOR.w, FH = P.FLOOR.h;
+svg.setAttribute('viewBox', '0 0 ' + FW + ' ' + FH);
+var T = P.svgTools(svg), el = T.el, txt = T.txt;
+var gOut, gZones, gTables, gItems, gHandles, sel = null;
+var STRUCT_NAMES = { foyer:'迎賓區（2F 入口，梯形）', wc:'廁所', stairs:'樓梯（L 型，往 1F）' };
+
+function drawStatic(){
+  svg.innerHTML = '';
+  P.drawFloorBase(svg);
+  gOut     = el('g', {});
+  gZones   = el('g', {});
+  gTables  = el('g', {});
+  gItems   = el('g', {});
+  gHandles = el('g', {});
+  drawAll();
+}
+function drawAll(){ drawOut(); drawZones(); drawTables(); drawItems(); drawHandles(); }
+
+function drawOut(){
+  gOut.innerHTML = '';
+  var gs = P.drawOutside(svg, gOut, S.layout, sel && STRUCT_NAMES[sel.type] ? sel.type : null);
+  Object.keys(gs).forEach(function(k){
+    gs[k].addEventListener('pointerdown', function(ev){ startMove(ev, { type:k }); });
+  });
+}
+
+function drawZones(){
+  gZones.innerHTML = '';
+  var slot = SLOTS.filter(function(s){ return s.id === S.slot; })[0] || SLOTS[0];
+  ZONES.forEach(function(z){
+    var hot = !!slot.cells[z.id];
+    if (z.foyer) {
+      el('polygon', { points:S.layout.foyer.map(function(p){ return p.join(','); }).join(' '), class:'zone'+(hot?' hot':'') }, gZones);
+      if (hot) txt(S.layout.foyer[3][0]+14, S.layout.foyer[3][1]-16, z.label, { class:'zone-lbl', 'text-anchor':'start' }, gZones);
+      return;
+    }
+    el('rect', { x:z.x, y:z.y, width:z.w, height:z.h, class:'zone'+(hot?' hot':'') }, gZones);
+    if (hot && !z.under) txt(z.x+8, z.y+16, z.label, { class:'zone-lbl', 'text-anchor':'start' }, gZones);
+  });
+}
+
+function drawTables(){
+  gTables.innerHTML = '';
+  TABLES.forEach(function(t){
+    var g = P.drawTable(svg, gTables, t, S.tables[t.id], 'tbl'+(sel && sel.type==='table' && sel.id===t.id ? ' sel':''));
+    g.addEventListener('pointerdown', function(ev){ ev.stopPropagation(); select({ type:'table', id:t.id }); });
+  });
+}
+
+function drawItems(){
+  gItems.innerHTML = '';
+  S.items.forEach(function(it){
+    var g = P.drawItem(svg, gItems, it, 'item'+(sel && sel.type==='item' && sel.id===it.id ? ' sel':''));
+    if (g) g.addEventListener('pointerdown', function(ev){ startMove(ev, { type:'item', id:it.id }); });
+  });
+}
+
+/* 選取中的東西：可以拉大小的會有金色方塊，梯形區有四個金色圓點 */
+function drawHandles(){
+  gHandles.innerHTML = '';
+  if (!sel) return;
+  if (sel.type === 'foyer') {
+    S.layout.foyer.forEach(function(p, i){
+      var h = el('circle', { cx:p[0], cy:p[1], r:13, class:'handle corner' }, gHandles);
+      h.addEventListener('pointerdown', function(ev){
+        var o = p.slice();
+        drag(ev, function(dx, dy){ S.layout.foyer[i] = [clamp(o[0]+dx, 0, FW), clamp(o[1]+dy, 0, FH)]; drawAll(); });
+      });
+    });
+    return;
+  }
+  var b = boxOf(sel); if (!b) return;
+  var sz = sizeOf(b); if (!sz) return;
+  var rot = b.rot || 0;
+
+  /* 改大小：右下角（跟著旋轉），左上角固定不動 */
+  var br = P.rotPt(b.x, b.y, rot, sz.w/2, sz.h/2);
+  var h = el('rect', { x:br[0] - 11, y:br[1] - 11, width:22, height:22, rx:4, class:'handle',
+    transform:'rotate(' + rot + ' ' + br[0] + ' ' + br[1] + ')' }, gHandles);
+  h.addEventListener('pointerdown', function(ev){
+    var tl = P.rotPt(b.x, b.y, rot, -sz.w/2, -sz.h/2), ow = sz.w, oh = sz.h;
+    var a = -rot * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a);
+    drag(ev, function(dx, dy){
+      var lx = dx*c - dy*sn, ly = dx*sn + dy*c;   /* 拖曳量換成物件自己的方向 */
+      b.w = Math.max(24, Math.round(ow + lx)); b.h = Math.max(24, Math.round(oh + ly));
+      var cpos = P.rotPt(tl[0], tl[1], rot, b.w/2, b.h/2);
+      b.x = Math.round(cpos[0]); b.y = Math.round(cpos[1]);
+      drawAll();
+    });
+  });
+
+  /* 旋轉：上方的圓點，每 15° 吸一下 */
+  var top = P.rotPt(b.x, b.y, rot, 0, -sz.h/2), knob = P.rotPt(b.x, b.y, rot, 0, -sz.h/2 - 34);
+  el('line', { x1:top[0], y1:top[1], x2:knob[0], y2:knob[1], class:'rot-line' }, gHandles);
+  var r = el('circle', { cx:knob[0], cy:knob[1], r:12, class:'handle rot' }, gHandles);
+  r.addEventListener('pointerdown', function(ev){
+    var start = svgPoint(ev);
+    drag(ev, function(dx, dy){
+      var ang = Math.atan2(start.y + dy - b.y, start.x + dx - b.x) * 180 / Math.PI + 90;
+      b.rot = ((Math.round(ang / 15) * 15) % 360 + 360) % 360;
+      drawAll(); showRot();
+    });
+  });
+}
+function showRot(){
+  var el2 = document.getElementById('selRotVal'); if (!el2 || !sel) return;
+  var b = boxOf(sel); el2.textContent = b ? '目前角度 ' + (b.rot || 0) + '°' : '';
+}
+
+/* 物品、廁所、樓梯都用中心點 x、y */
+function boxOf(s){
+  if (s.type === 'item') return S.items.filter(function(x){ return x.id === s.id; })[0];
+  if (s.type === 'wc' || s.type === 'stairs') return S.layout[s.type];
+  return null;
+}
+/* 能拉大小的才回傳尺寸；圓形物品不行 */
+function sizeOf(b){
+  if (b.kind) { var k = KINDS[b.kind]; if (!k || k.r) return null; return { w:b.w || k.w, h:b.h || k.h }; }
+  return { w:b.w, h:b.h };
+}
+function clamp(v, lo, hi){ return Math.round(Math.max(lo, Math.min(hi, v))); }
+
+/* 拖曳：移動事件掛在 window，拖曳中重畫也不會斷 */
+function svgPoint(ev){
+  var p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY;
+  return p.matrixTransform(svg.getScreenCTM().inverse());
+}
+function drag(ev, onMove){
+  ev.preventDefault(); ev.stopPropagation();
+  var start = svgPoint(ev), moved = false;
+  function mv(e){
+    var p = svgPoint(e), dx = p.x - start.x, dy = p.y - start.y;
+    if (!moved && Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+    if (moved) onMove(Math.round(dx), Math.round(dy));
+  }
+  function up(){
+    window.removeEventListener('pointermove', mv);
+    window.removeEventListener('pointerup', up);
+    window.removeEventListener('pointercancel', up);
+    if (moved) save();
+  }
+  window.addEventListener('pointermove', mv);
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', up);
+}
+/* 按下去就選取，接著拖就移動 */
+function startMove(ev, s){
+  if (!sel || sel.type !== s.type || sel.id !== s.id) select(s);
+  if (s.type === 'foyer') {
+    var o = S.layout.foyer.map(function(p){ return p.slice(); });
+    drag(ev, function(dx, dy){
+      S.layout.foyer = o.map(function(p){ return [clamp(p[0]+dx, 0, FW), clamp(p[1]+dy, 0, FH)]; });
+      drawAll();
+    });
+    return;
+  }
+  var b = boxOf(s), ox = b.x, oy = b.y;
+  drag(ev, function(dx, dy){ b.x = clamp(ox + dx, 0, FW); b.y = clamp(oy + dy, 0, FH); drawAll(); });
+}
+
+/* 選取與備註 */
+var selBox = document.getElementById('selBox'), selLabel = document.getElementById('selLabel'),
+    selKind = document.getElementById('selKind'), selDel = document.getElementById('selDel'),
+    selTitle = document.getElementById('selTitle'), selHint = document.getElementById('selHint'),
+    selField = document.getElementById('selField'),
+    selFlipX = document.getElementById('selFlipX'), selFlipY = document.getElementById('selFlipY'),
+    selRot = document.getElementById('selRot'), selRot0 = document.getElementById('selRot0');
+function select(s){
+  sel = s;
+  drawAll();
+  if (!s) { selBox.hidden = true; return; }
+  selBox.hidden = false;
+  selDel.hidden = selFlipX.hidden = selFlipY.hidden = selRot.hidden = selRot0.hidden = true;
+  selField.hidden = false; selHint.textContent = '';
+  if (s.type === 'table') {
+    var t = TABLES.filter(function(x){ return x.id === s.id; })[0];
+    selTitle.textContent = t.main ? '主桌' : '第 ' + t.name + ' 桌（桌號暫編）';
+    selKind.textContent = '備註';
+    selLabel.value = S.tables[s.id] || '';
+  } else if (s.type === 'item') {
+    var it = boxOf(s), k = KINDS[it.kind];
+    selTitle.textContent = k.label;
+    selHint.innerHTML = k.r ? '按住拖曳移動。' : '按住拖曳移動；拉右下角金色方塊改大小；拉上方金色圓點旋轉。<span id="selRotVal"></span>';
+    selRot.hidden = selRot0.hidden = !!k.r;
+    selKind.textContent = '備註（有寫就在名稱後加「？」表示待定）';
+    selLabel.value = it.note || '';
+    selDel.hidden = false;
+  } else {
+    selTitle.textContent = STRUCT_NAMES[s.type];
+    selField.hidden = true;
+    selHint.innerHTML = s.type === 'foyer' ? '按住拖曳整塊移動；拉四個金色圓點改形狀。'
+                                           : '按住拖曳移動；拉右下角金色方塊改大小；拉上方金色圓點旋轉。<span id="selRotVal"></span>';
+    if (s.type !== 'foyer') selRot.hidden = selRot0.hidden = false;
+    if (s.type === 'stairs') selFlipX.hidden = selFlipY.hidden = false;
+  }
+  showRot();
+}
+selLabel.addEventListener('input', function(){
+  if (!sel) return;
+  var v = selLabel.value.trim();
+  if (sel.type === 'table') { if (v) S.tables[sel.id] = v; else delete S.tables[sel.id]; drawTables(); }
+  else if (sel.type === 'item') { boxOf(sel).note = v; drawItems(); drawHandles(); }
+  save();
+});
+selDel.onclick = function(){
+  S.items = S.items.filter(function(x){ return x.id !== sel.id; }); save(); select(null);
+};
+selRot.onclick = function(){ var b = boxOf(sel); b.rot = ((b.rot || 0) + 90) % 360; save(); drawAll(); showRot(); };
+selRot0.onclick = function(){ var b = boxOf(sel); b.rot = 0; save(); drawAll(); showRot(); };
+selFlipX.onclick = function(){ S.layout.stairs.fx = !S.layout.stairs.fx; save(); drawAll(); };
+selFlipY.onclick = function(){ S.layout.stairs.fy = !S.layout.stairs.fy; save(); drawAll(); };
+document.getElementById('selDone').onclick = function(){ select(null); };
+/* 點到空白處取消選取（點到東西的事件不會傳到這裡） */
+svg.addEventListener('pointerdown', function(){ if (sel) select(null); });
+
+/* 物品面板 */
+var pal = document.getElementById('palette');
+Object.keys(KINDS).forEach(function(k){
+  var b = document.createElement('button'); b.type = 'button'; b.textContent = '＋' + KINDS[k].label;
+  b.onclick = function(){
+    S.seq = (S.seq || 10) + 1;
+    var it = { id:'i'+S.seq, kind:k, x:560, y:420, note:'' };
+    S.items.push(it); save(); select({ type:'item', id:it.id });
+  };
+  pal.appendChild(b);
+});
+
+/* 時段 */
+var slotBtns = document.getElementById('slotBtns'), slotTable = document.getElementById('slotTable');
+function drawSlot(){
+  slotBtns.innerHTML = '';
+  SLOTS.forEach(function(s){
+    var b = document.createElement('button'); b.type = 'button';
+    b.textContent = s.id + ' ' + s.t; if (s.id === S.slot) b.className = 'on';
+    b.onclick = function(){ S.slot = s.id; save(); drawSlot(); drawZones(); };
+    slotBtns.appendChild(b);
+  });
+  var slot = SLOTS.filter(function(s){ return s.id === S.slot; })[0];
+  slotTable.innerHTML = Object.keys(AREA_NAMES).map(function(a){
+    var v = slot.cells[a];
+    return '<tr class="'+(v?'hot':'')+'"><td>'+AREA_NAMES[a]+'</td><td>'+(v?esc(v):'<span class="muted">—</span>')+'</td></tr>';
+  }).join('');
+}
+
+/* 存檔 */
+document.getElementById('btnSave').onclick = function(){ save(); };
+showSaved();
+var resetArmed = false;
+document.getElementById('btnReset').onclick = function(){
+  var b = this;
+  if (!resetArmed) { resetArmed = true; b.textContent = '再按一次確認恢復'; setTimeout(function(){ resetArmed=false; b.textContent='全部恢復預設'; }, 3000); return; }
+  S = fresh(); save(); location.reload();
+};
+
+initMap();
+drawStatic();
+drawSlot();
+})();
+</script>
+</body>
+</html>

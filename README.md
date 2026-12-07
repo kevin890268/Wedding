@@ -215,12 +215,11 @@ https://docs.google.com/forms/d/e/1FAIpQLSc…/viewform?embedded=true
   關掉後 iframe 會顯示 Google 的「已停止接受回覆」，所以那時記得把 `rsvp.url` 改回 `null`，
   讓頁面顯示 `rsvp.contacts` 的備援聯絡方式。
 
-### 訂婚場還沒決定
+### 訂婚場只有家族參加
 
-如果之後確定要請賓客出席訂婚（08:00 A8 福容飯店），表單要在區段 2 加一題
-「訂婚場是否出席」單選，網頁的婚禮資訊區也要跟著改成兩場並列 ——
-那需要把 `data.js` 的 `venue` 從物件改成陣列、資訊區跑迴圈，光改資料做不到。
-細節記在 [ideas.md](ideas.md)。
+2026-12-07 決定：訂婚（A8 福容飯店）只有雙方家族參加，迎娶也在福容完成、不回男方家。
+所以表單、網站、LINE 都只呈現午宴，`venue` 維持單一物件。
+當天完整時程與分工見 [day-of.md](day-of.md)，表單第二版與回覆期程見 [rsvp-form.md](rsvp-form.md)。
 
 ---
 

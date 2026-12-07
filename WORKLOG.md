@@ -148,6 +148,13 @@
 | 接駁車發車時間 | 確定後用 LINE 通知勾選「需要搭乘」的人，並向他們收保險資料 |
 | 網站嵌入表單 | `data.js` 的 `rsvp.url` 仍是 `null`（目前顯示「線上回覆表單準備中」）。要嵌入時填 `…/viewform?embedded=true` |
 | 備援聯絡人 | `data.js` 的 `rsvp.contacts` 未填 |
+| 表單第二版 | 加「行動較不方便」「想跟誰同桌」、接駁拆去回程人數與高鐵班次，分岔從 5 區段變 7 區段。規格在 [rsvp-form.md](rsvp-form.md) §2，**線上表單還沒改**；改完回來更新本文件 §2 |
+| 當天時程 | [day-of.md](day-of.md)：內部流程表、賓客版時程、分工表。吉時未定，全部暫定 |
+| 接駁車時間上網站 | `data.js` 新增 `shuttle`（`go`／`back`／`meet`），填了網站「接駁」格才顯示時間 |
+| 川門子場地規劃頁 | [plan/index.html](plan/index.html)：空拍標記、公車站、2F 平面圖（迎賓區梯形、廁所、L 型樓梯；物品可拖曳、旋轉、改大小）。共用資料在 `plan/plan-core.js`，擺放存在瀏覽器 localStorage |
+| 規劃截圖 | 每次改 plan/ 就改 `plan-core.js` 的 `VERSION`，跑 `node tools/plan-snapshots.mjs`，三張靜態圖存到 `plan/snapshots/<日期>-<版本>/`（目前到第六版）。腳本用 `plan-core.js` 的預設位置 |
+| 川門子細項 | [zone2-chuanmenzi.md](zone2-chuanmenzi.md) §6 逐區決定紀錄；場地資料與要問餐廳的清單在 [venue-chuanmenzi.md](venue-chuanmenzi.md) §10（剩 #4、#7、#14–#17） |
+| **開席改 12:30** | 12/7 決定。網站 `data.js`（`seating` 12:00、`reception` 11:00）、表單說明、[day-of.md](day-of.md) 內文**都還沒改** |
 | 祝福牆後端 | `guestbook.endpoint` 未部署，牆上顯示「準備中」 |
 | 表單開頭的粗體 | 改文字時日期那行的粗體消失，需要的話在表單編輯器補回 |
 | 階段 2：桌次查詢 | Apps Script webhook + 桌次試算表，桌次約 3 月確定 |

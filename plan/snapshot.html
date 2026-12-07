@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>川門子 · 場地規劃截圖</title>
+<style>
+body{margin:0;background:#F2EBDD;color:#1B2340;font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif;line-height:1.6}
+header{padding:20px 24px 4px}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;color:#6B6F80;font-size:14px}
+main{padding:12px 24px 40px;display:grid;gap:28px;max-width:1440px}
+figure{margin:0}
+figure img{width:100%;height:auto;display:block;border:1px solid #CFC3AA;border-radius:8px;background:#fff}
+figcaption{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:15px;font-weight:600}
+figcaption a{font-size:13px;font-weight:400;color:#C7343F}
+.status{color:#6B6F80;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>川門子 · 場地規劃截圖</h1>
+  <p id="sub"></p>
+</header>
+<main id="out"><p class="status">產生中…（空拍圖需要網路）</p></main>
+
+<script src="plan-core.js"></script>
+<script>
+(function(){
+'use strict';
+var P = window.PLAN, S = P.loadState(), V = P.VERSION;
+var DPR = 2;
+var FONT = '"Microsoft JhengHei","Noto Sans TC","PingFang TC",sans-serif';
+var TILE = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/';
+var Z = 19;
+var stamp = V.name + ' · ' + V.date;
+document.getElementById('sub').textContent = stamp + '（不能拖曳的靜態圖，要修改請回規劃頁）';
+
+/* ---------- 共用：畫布、標題列 ---------- */
+function makeCanvas(w, h){
+  var c = document.createElement('canvas');
+  c.width = w * DPR; c.height = h * DPR;
+  var g = c.getContext('2d'); g.scale(DPR, DPR);
+  return { c:c, g:g, w:w, h:h };
+}
+function headerBar(cv, title, sub){
+  var g = cv.g;
+  g.fillStyle = '#1B2340'; g.fillRect(0, 0, cv.w, 64);
+  g.fillStyle = '#fff'; g.font = '600 24px ' + FONT; g.textBaseline = 'middle';
+  g.fillText(title, 24, 32);
+  g.font = '15px ' + FONT; g.fillStyle = '#E8D9A8'; g.textAlign = 'right';
+  g.fillText(sub, cv.w - 24, 32); g.textAlign = 'left';
+}
+function roundRect(g, x, y, w, h, r){
+  g.beginPath(); g.moveTo(x+r, y); g.arcTo(x+w, y, x+w, y+h, r); g.arcTo(x+w, y+h, x, y+h, r);
+  g.arcTo(x, y+h, x, y, r); g.arcTo(x, y, x+w, y, r); g.closePath();
+}
+
+/* ---------- 空拍 ---------- */
+function proj(ll){
+  var s = 256 * Math.pow(2, Z), sin = Math.sin(ll[0] * Math.PI / 180);
+  return [ (ll[1] + 180) / 360 * s, (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * s ];
+}
+function loadImg(src){
+  return new Promise(function(res){
+    var im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = function(){ res(im); }; im.onerror = function(){ res(null); };
+    im.src = src;
+  });
+}
+
+/* pins：要畫的標記；area：地圖區（x,y,w,h，CSS px） */
+function drawAerial(cv, pins, area){
+  var g = cv.g, pad = 90;
+  var pts = pins.map(function(p){ return proj(P.pinLatLng(S, p)); });
+  var xs = pts.map(function(p){ return p[0]; }), ys = pts.map(function(p){ return p[1]; });
+  var minX = Math.min.apply(0, xs), maxX = Math.max.apply(0, xs), minY = Math.min.apply(0, ys), maxY = Math.max.apply(0, ys);
+  var k = Math.min((area.w - 2*pad) / Math.max(maxX - minX, 1), (area.h - 2*pad) / Math.max(maxY - minY, 1), 2.4);
+  var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  var X0 = cx - area.w / 2 / k, Y0 = cy - area.h / 2 / k;
+  function toCanvas(p){ return [ area.x + (p[0] - X0) * k, area.y + (p[1] - Y0) * k ]; }
+
+  var tx0 = Math.floor(X0 / 256), tx1 = Math.floor((X0 + area.w / k) / 256);
+  var ty0 = Math.floor(Y0 / 256), ty1 = Math.floor((Y0 + area.h / k) / 256);
+  var jobs = [];
+  for (var tx = tx0; tx <= tx1; tx++) for (var ty = ty0; ty <= ty1; ty++) {
+    (function(tx, ty){
+      jobs.push(loadImg(TILE + Z + '/' + ty + '/' + tx).then(function(im){ return { im:im, tx:tx, ty:ty }; }));
+    })(tx, ty);
+  }
+  return Promise.all(jobs).then(function(tiles){
+    g.save();
+    g.beginPath(); g.rect(area.x, area.y, area.w, area.h); g.clip();
+    g.fillStyle = '#9AA39A'; g.fillRect(area.x, area.y, area.w, area.h);
+    tiles.forEach(function(t){
+      if (!t.im) return;
+      var p = toCanvas([t.tx * 256, t.ty * 256]);
+      g.drawImage(t.im, p[0], p[1], 256 * k + 0.5, 256 * k + 0.5);
+    });
+    /* 標記 */
+    var heads = [], placed = [];
+    var spots = pins.map(function(p, i){ var c = toCanvas(pts[i]); heads.push([c[0]-16, c[1]-46, 32, 34]); return c; });
+    pins.forEach(function(p, i){
+      var c = spots[i];
+      g.fillStyle = p.color; g.strokeStyle = '#fff'; g.lineWidth = 2.5;
+      g.beginPath(); g.moveTo(c[0], c[1]); g.lineTo(c[0]-9, c[1]-20); g.arc(c[0], c[1]-28, 15, Math.PI*0.8, Math.PI*0.2); g.closePath();
+      g.fill(); g.stroke();
+      g.fillStyle = '#fff'; g.font = '700 14px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(p.tag, c[0], c[1]-28); g.textAlign = 'left';
+    });
+    /* 標籤：依序試右、左、上、下，避開已放的標籤與標記頭 */
+    g.font = '600 15px ' + FONT;
+    pins.forEach(function(p, i){
+      var c = spots[i], w = g.measureText(p.label).width + 16, h = 26;
+      var cands = [[c[0]+20, c[1]-41], [c[0]-20-w, c[1]-41], [c[0]-w/2, c[1]-76], [c[0]-w/2, c[1]+6],
+                   [c[0]+20, c[1]-12], [c[0]-20-w, c[1]-12], [c[0]+20, c[1]-70], [c[0]-20-w, c[1]-70]];
+      var best = cands[0];
+      for (var j = 0; j < cands.length; j++) {
+        var r = [cands[j][0], cands[j][1], w, h];
+        var hit = placed.concat(heads.filter(function(_, n){ return n !== i; })).some(function(o){
+          return r[0] < o[0]+o[2] && r[0]+r[2] > o[0] && r[1] < o[1]+o[3] && r[1]+r[3] > o[1];
+        });
+        var inside = r[0] >= area.x+4 && r[0]+w <= area.x+area.w-4 && r[1] >= area.y+4 && r[1]+h <= area.y+area.h-4;
+        if (!hit && inside) { best = cands[j]; break; }
+      }
+      placed.push([best[0], best[1], w, h]);
+      g.fillStyle = 'rgba(27,35,64,.9)'; roundRect(g, best[0], best[1], w, h, 5); g.fill();
+      g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(p.label, best[0]+8, best[1]+h/2+1);
+    });
+    /* 版權 */
+    g.font = '11px ' + FONT; g.fillStyle = 'rgba(255,255,255,.85)'; g.textAlign = 'right';
+    g.fillText('Imagery © Esri, Maxar, Earthstar Geographics', area.x + area.w - 8, area.y + area.h - 10);
+    g.textAlign = 'left';
+    g.restore();
+    return tiles.filter(function(t){ return !t.im; }).length;
+  });
+}
+
+function busTable(cv, y){
+  var g = cv.g, x = 24, w = cv.w - 48;
+  g.fillStyle = '#FBF7EF'; g.fillRect(0, y, cv.w, cv.h - y);
+  g.fillStyle = '#1B2340'; g.font = '600 17px ' + FONT; g.textBaseline = 'middle';
+  g.fillText('附近公車', x, y + 24);
+  var cols = [0, 150, 300, 560], rowH = 30, top = y + 50;
+  g.font = '14px ' + FONT; g.fillStyle = '#6B6F80';
+  ['要去', '搭', '站牌', '說明'].forEach(function(h, i){ g.fillText(h, x + cols[i], top); });
+  P.BUS_SUMMARY.forEach(function(r, n){
+    var yy = top + rowH * (n + 1);
+    g.strokeStyle = '#CFC3AA'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, yy - rowH/2); g.lineTo(x + w, yy - rowH/2); g.stroke();
+    r.forEach(function(v, i){ g.fillStyle = '#1B2340'; g.font = (i === 1 ? '700 ' : '') + '15px ' + FONT; g.fillText(v, x + cols[i], yy); });
+  });
+  g.font = '13px ' + FONT; g.fillStyle = '#6B6F80';
+  g.fillText('站牌在馬路兩側各有一個，方向要現場確認；週六班次請查時刻表。', x, top + rowH * (P.BUS_SUMMARY.length + 1));
+}
+
+/* ---------- 平面圖 ---------- */
+function floorImage(){
+  var NS = 'http://www.w3.org/2000/svg';
+  var svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('xmlns', NS); svg.setAttribute('viewBox', '0 0 ' + FW + ' ' + FH);
+  svg.setAttribute('width', FW * DPR); svg.setAttribute('height', FH * DPR);
+  P.drawFloorBase(svg);
+  var gO = P.svgTools(svg).el('g', {}), gT = P.svgTools(svg).el('g', {}), gI = P.svgTools(svg).el('g', {});
+  P.drawOutside(svg, gO, S.layout, null);
+  P.TABLES.forEach(function(t){ P.drawTable(svg, gT, t, S.tables[t.id]); });
+  S.items.forEach(function(it){ P.drawItem(svg, gI, it); });
+  var src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  return loadImg(src);
+}
+
+/* ---------- 組合三張 ---------- */
+var shots = [];
+/* 空拍是照片，存 JPG 檔案小很多（約 1 MB，方便傳 LINE）；平面圖是線條，存 PNG 才清楚 */
+function finish(cv, file, caption, missing){
+  var url = /.jpg$/.test(file) ? cv.c.toDataURL('image/jpeg', 0.88) : cv.c.toDataURL('image/png');
+  shots.push({ file:file, caption:caption, url:url, missing:missing || 0 });
+}
+
+var all = P.PINS, near = P.PINS.filter(function(p){ return p.group !== 'bus'; });
+
+var cvBus = makeCanvas(1400, 64 + 820 + 230);
+headerBar(cvBus, '川門子 · 交通與公車站', stamp);
+var cvNear = makeCanvas(1400, 64 + 860);
+headerBar(cvNear, '川門子 · 餐廳周邊', stamp);
+var FW = P.FLOOR.w, FH = P.FLOOR.h;
+var cvFloor = makeCanvas(FW, 64 + FH);
+headerBar(cvFloor, '川門子 2F 紫豔廳 · 內部平面圖（25 桌）', stamp);
+
+Promise.all([
+  drawAerial(cvBus, all, { x:0, y:64, w:1400, h:820 }).then(function(miss){
+    busTable(cvBus, 64 + 820); finish(cvBus, '1-交通與公車站.jpg', '① 交通與公車站', miss);
+  }),
+  drawAerial(cvNear, near, { x:0, y:64, w:1400, h:860 }).then(function(miss){
+    finish(cvNear, '2-餐廳周邊.jpg', '② 餐廳周邊', miss);
+  }),
+  floorImage().then(function(im){
+    if (im) cvFloor.g.drawImage(im, 0, 64, FW, FH);
+    finish(cvFloor, '3-2F內部平面圖.png', '③ 2F 紫豔廳內部平面圖', im ? 0 : 1);
+  })
+]).then(function(){
+  shots.sort(function(a, b){ return a.file < b.file ? -1 : 1; });
+  var out = document.getElementById('out'); out.innerHTML = '';
+  shots.forEach(function(s){
+    var fig = document.createElement('figure');
+    fig.innerHTML = '<figcaption><span>' + s.caption + '</span><a download="' + s.file + '" href="' + s.url + '">下載圖片</a></figcaption>' +
+      '<img alt="' + s.caption + '" src="' + s.url + '">' +
+      (s.missing ? '<p class="status">有 ' + s.missing + ' 塊影像沒載入，重新整理再試一次。</p>' : '');
+    out.appendChild(fig);
+  });
+  window.__snap = shots.map(function(s){ return { file:s.file, url:s.url, missing:s.missing }; });
+}).catch(function(e){
+  document.getElementById('out').innerHTML = '<p class="status">產生失敗：' + String(e) + '</p>';
+  window.__snap = { error:String(e) };
+});
+})();
+</script>
+</body>
+</html>
