@@ -7,7 +7,7 @@
 'use strict';
 
 /* 版本：每次出新一版的截圖前改這裡 */
-var VERSION = { name: '地圖第六版', date: '2026-12-07' };
+var VERSION = { name: '地圖第七版', date: '2026-12-08' };
 
 /* 空拍標記。group:'bus' 的只出現在「含公車站」那張截圖 */
 var PINS = [
@@ -26,12 +26,11 @@ var PINS = [
   { id:'access',  label:'無障礙入口：請餐廳人員協助', tag:'♿', color:'#0F7C8C', ll:[25.04152,121.28452],
     note:'川門子沒有電梯，只有貨梯。行動較不方便的賓客請告知餐廳人員，由餐廳人員協助搭貨梯到 2F。標記位置是推測。' },
   { id:'bus302a', group:'bus', label:'公車 302A · 南竹奉化路口', tag:'A', color:'#3B7D3B', ll:[25.04194,121.28573],
-    note:'經過：302A、708A。302A 桃園客運：高鐵桃園站 ⇄ 蘆竹區公所。站牌位置取自 Google 地圖；馬路兩側各有一個站牌，哪一側往高鐵要現場確認。班次與週六有無行駛要查時刻表。' },
+    note:'經過：302A（高鐵桃園站 ⇄ 蘆竹區公所）、708A（捷運山鼻站 ⇄ 桃園長庚轉運站）、5014A、5014B（只停一側）。302A 往高鐵在偏東的那個站牌。資料：桃園公車動態資訊系統（2026/12/8）。班次與週六有無行駛要查時刻表。' },
   { id:'bus5250', group:'bus', label:'公車 302、5250A/B/C · 奉化南順一街口', tag:'站', color:'#1F5FA8', ll:[25.04132,121.28545],
-    note:'經過：13、13A、302、309、708A、729A、GR、L303（棕左線）；亞通站牌 5250A/B/C。' +
-         '302 桃園客運：高鐵桃園站 ⇄ 桃園客運桃園總站（桃園火車站旁），從高鐵站約 31 分鐘直達。' +
-         '5250A/B/C 亞通客運：往台北（國道一號，終點松山機場，經捷運民權西路站、中山國小站），不到台北車站；5250 本線經台茂、不停這站。' +
-         '亞通的站牌叫「奉化南順一街口[亞通]」，跟桃園客運的站牌分開但很近。位置取自 Google 地圖，馬路兩側各有站牌，方向要現場確認。' }
+    note:'桃園客運等站牌：302（桃園 ⇄ 高鐵桃園站，約 31 分鐘直達）、13、13A、309、708A、729A、GR，另有只停一側的 5014A、5014B、L303、L303A；302 往高鐵在偏北的那個站牌。' +
+         '亞通站牌「奉化南順一街口[亞通]」：5250A/B/C 往台北松山機場（走國道一號，經捷運民權西路站、中山國小站，不到台北車站），往台北在偏西的那個站牌。' +
+         '資料：桃園公車動態資訊系統（2026/12/8）；方向現場再確認。' }
 ];
 
 /* 「含公車站」截圖下方的摘要 */
@@ -40,6 +39,15 @@ var BUS_SUMMARY = [
   ['高鐵桃園站', '302A',        '南竹奉化路口',         '高鐵桃園站 ⇄ 蘆竹區公所'],
   ['桃園火車站', '302',         '奉化南順一街口',       '終點桃園客運桃園總站（火車站旁）'],
   ['台北',       '5250A/B/C',   '奉化南順一街口［亞通］', '終點松山機場，不到台北車站']
+];
+
+/* 兩個站牌經過的所有路線（桃園公車動態資訊系統，2026/12/8 查詢）；「*」＝只停一側 */
+var STOP_ROUTES = [
+  ['奉化南順一街口', ['302 桃園⇄高鐵桃園站', '13 忠孝東橋⇄江山社區', '13A 忠孝東橋⇄開南大學', '309 銘傳大學⇄蘆竹區公所',
+    '708A 捷運山鼻站⇄桃園長庚轉運站', '729A 大竹消防隊⇄捷運三重國小站', 'GR 桃園⇄捷運坑口站',
+    '5014A* 捷運山鼻站⇄蘆竹區公所', '5014B* 桃園⇄蘆竹區公所', 'L303* 蘆竹區公所環狀', 'L303A* 蘆竹區公所環狀']],
+  ['奉化南順一街口［亞通］', ['5250A 松山機場⇄竹圍（福元宮）', '5250B 松山機場⇄南竹中正北路口', '5250C 松山機場⇄南竹中正北路口']],
+  ['南竹奉化路口', ['302A 高鐵桃園站⇄蘆竹區公所', '708A 捷運山鼻站⇄桃園長庚轉運站', '5014A* 捷運山鼻站⇄蘆竹區公所', '5014B* 桃園⇄蘆竹區公所']]
 ];
 
 /* 平面圖：座標照桌圖原圖（1134×756）量的 */
@@ -272,7 +280,7 @@ function drawItem(svg, parent, it, cls){
 }
 
 window.PLAN = {
-  VERSION:VERSION, PINS:PINS, BUS_SUMMARY:BUS_SUMMARY, TABLES:TABLES, KINDS:KINDS, DEFAULT_ITEMS:DEFAULT_ITEMS,
+  VERSION:VERSION, PINS:PINS, BUS_SUMMARY:BUS_SUMMARY, STOP_ROUTES:STOP_ROUTES, TABLES:TABLES, KINDS:KINDS, DEFAULT_ITEMS:DEFAULT_ITEMS,
   FLOOR:FLOOR, LAYOUT:LAYOUT, ZONES:ZONES, AREA_NAMES:AREA_NAMES, SLOTS:SLOTS,
   KEY:KEY, freshState:freshState, loadState:loadState, pinLatLng:pinLatLng,
   svgTools:svgTools, rotPt:rotPt, drawFloorBase:drawFloorBase, drawOutside:drawOutside, drawTable:drawTable, drawItem:drawItem

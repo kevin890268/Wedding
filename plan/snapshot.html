@@ -150,8 +150,26 @@ function busTable(cv, y){
     g.strokeStyle = '#CFC3AA'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, yy - rowH/2); g.lineTo(x + w, yy - rowH/2); g.stroke();
     r.forEach(function(v, i){ g.fillStyle = '#1B2340'; g.font = (i === 1 ? '700 ' : '') + '15px ' + FONT; g.fillText(v, x + cols[i], yy); });
   });
+  /* 每個站牌經過的所有路線 */
+  var yy = top + rowH * (P.BUS_SUMMARY.length + 1) + 8;
+  g.fillStyle = '#1B2340'; g.font = '600 17px ' + FONT;
+  g.fillText('同一站牌的所有路線', x, yy); yy += 32;
+  var labelW = 210, lineH = 26;
+  P.STOP_ROUTES.forEach(function(st){
+    g.strokeStyle = '#CFC3AA'; g.beginPath(); g.moveTo(x, yy - 15); g.lineTo(x + w, yy - 15); g.stroke();
+    g.fillStyle = '#1B2340'; g.font = '700 15px ' + FONT; g.fillText(st[0], x, yy);
+    g.font = '15px ' + FONT;
+    var cx = x + labelW;
+    st[1].forEach(function(r){
+      var tw = g.measureText(r).width;
+      if (cx + tw > x + w) { cx = x + labelW; yy += lineH; }
+      g.fillText(r, cx, yy); cx += tw + 28;
+    });
+    yy += lineH + 8;
+  });
   g.font = '13px ' + FONT; g.fillStyle = '#6B6F80';
-  g.fillText('站牌在馬路兩側各有一個，方向要現場確認；週六班次請查時刻表。', x, top + rowH * (P.BUS_SUMMARY.length + 1));
+  g.fillText('＊只停一側。同名站牌馬路兩側各一個：302 往高鐵在偏北的那個、302A 往高鐵在偏東的那個、5250 往台北在偏西的那個，現場再確認。', x, yy);
+  g.fillText('週六班次請查時刻表。資料：桃園公車動態資訊系統（2026/12/8 查詢）', x, yy + 20);
 }
 
 /* ---------- 平面圖 ---------- */
@@ -179,7 +197,7 @@ function finish(cv, file, caption, missing){
 
 var all = P.PINS, near = P.PINS.filter(function(p){ return p.group !== 'bus'; });
 
-var cvBus = makeCanvas(1400, 64 + 820 + 230);
+var cvBus = makeCanvas(1400, 64 + 820 + 450);
 headerBar(cvBus, '川門子 · 交通與公車站', stamp);
 var cvNear = makeCanvas(1400, 64 + 860);
 headerBar(cvNear, '川門子 · 餐廳周邊', stamp);
