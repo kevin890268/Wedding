@@ -3,7 +3,7 @@
 婚禮電子喜帖的三個對外管道：**網站**、**Google 表單（出席回覆）**、**LINE 官方帳號**。
 這份記錄每個管道現在長什麼樣子、為什麼這樣做，以及還沒完成的事。
 
-> 最後更新：2026-11-24
+> 最後更新：2026-12-08
 > 網站內容以 `data.js` 為準；表單與 LINE 的文字不在 repo 裡，這份就是它們的紀錄。改了線上版記得回來同步。
 
 ---
@@ -152,7 +152,10 @@
 | 當天時程 | [day-of.md](day-of.md)：內部流程表、賓客版時程、分工表。吉時未定，全部暫定 |
 | 接駁車時間上網站 | `data.js` 新增 `shuttle`（`go`／`back`／`meet`），填了網站「接駁」格才顯示時間 |
 | 川門子場地規劃頁 | [plan/index.html](plan/index.html)：空拍標記、公車站、2F 平面圖（迎賓區梯形、廁所、L 型樓梯；物品可拖曳、旋轉、改大小）。共用資料在 `plan/plan-core.js`，擺放存在瀏覽器 localStorage |
-| 規劃截圖 | 每次改 plan/ 就改 `plan-core.js` 的 `VERSION`，跑 `node tools/plan-snapshots.mjs`，三張靜態圖存到 `plan/snapshots/<日期>-<版本>/`（目前到第七版）。腳本用 `plan-core.js` 的預設位置 |
+| 規劃截圖 | 每次改 plan/ 就改 `plan-core.js` 的 `VERSION`，跑 `node tools/plan-snapshots.mjs`，三張靜態圖存到 `plan/snapshots/<日期>-<版本>/`（目前到第十一版）。腳本用 `plan-core.js` 的預設位置 |
+| 工作人員頁與廠商頁 | [crew/index.html](crew/index.html)（物品狀態、時間表、找誰，只看不改）、[crew/vendors.html](crew/vendors.html)；資料在 `crew/data.js`。公開頁面，不寫電話與金額 |
+| 工程頁入口與返回 | plan/ 最上方按鈕連到所有頁面；從那裡點進去才會出現「← 返回工程頁」（`js/backlink.js`，網址帶 `?from=plan`） |
+| LINE 選單新草稿 | `line/richmenu-draft-1208.png`；線上仍用原本的選單 |
 | 川門子細項 | [zone2-chuanmenzi.md](zone2-chuanmenzi.md) §6 逐區決定紀錄；場地資料與要問餐廳的清單在 [venue-chuanmenzi.md](venue-chuanmenzi.md) §10（剩 #4、#7、#14–#17） |
 | **開席改 12:30** | 12/7 決定。網站 `data.js`（`seating` 12:00、`reception` 11:00）、表單說明、[day-of.md](day-of.md) 內文**都還沒改** |
 | 祝福牆後端 | `guestbook.endpoint` 未部署，牆上顯示「準備中」 |

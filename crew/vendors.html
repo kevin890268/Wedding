@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>婚禮廠商 · 工作資訊</title>
+<style>
+:root{--ink:#1B2340;--paper:#F2EBDD;--card:#FFFDF8;--line:#CFC3AB;--red:#A8232E;--muted:#4A5270}
+*{box-sizing:border-box}
+html{font-size:18px}
+html.big{font-size:22px}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.6;
+  font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif}
+header,main{max-width:40rem;margin:0 auto;padding:0 .8rem}
+header{padding-top:1rem}
+h1{font-size:1.35rem;margin:0}
+header p{margin:.2rem 0;color:var(--muted);font-size:.9rem}
+h2{font-size:1rem;margin:1.1rem 0 .4rem}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:.6rem;min-height:2.8rem;padding:.3rem .7rem;cursor:pointer}
+button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;position:sticky;top:0;background:var(--paper);padding:.6rem 0;z-index:2}
+ul{list-style:none;margin:0;padding:0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:.7rem;padding:.7rem .8rem;margin-bottom:.5rem}
+.card.now{border-color:var(--red);border-width:4px}
+.card.next{border-style:dashed;border-color:var(--ink)}
+.time{font-size:1.2rem;font-weight:700;font-variant-numeric:tabular-nums}
+.flag{display:inline-block;margin-left:.5rem;padding:0 .5rem;border-radius:.4rem;font-size:.85rem;font-weight:700;background:var(--ink);color:#fff}
+.now .flag{background:var(--red)}
+.title{font-weight:700}
+.card ol{margin:.3rem 0 0;padding-left:1.4rem}
+.note{margin:.3rem 0 0;color:var(--red);font-weight:700}
+.add{margin-left:.5rem;padding:0 .4rem;border:2px dashed var(--muted);border-radius:.4rem;font-size:.8rem;font-weight:400;color:var(--muted)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:0 .7rem;margin:.2rem 0}
+dt{color:var(--muted)}
+dd{margin:0}
+.meta{color:var(--muted);font-size:.9rem}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.4rem}
+.sum button{display:flex;flex-direction:column;align-items:center;line-height:1.3;padding:.4rem}
+.sum strong{font-size:1.8rem}.sum span{font-size:.85rem}
+.b-done{--c:#1E6B3A;--bg:#DDF0E2}.b-give{--c:#1F5FA8;--bg:#E0ECF8}.b-todo{--c:#6B6353;--bg:#FFFDF8}.b-check{--c:#A8232E;--bg:#FBE3E3}
+.sum button[class^="b-"]{background:var(--bg);border-color:var(--c);color:var(--ink)}
+.sum button[aria-pressed="true"]{background:var(--c);color:#fff}
+h2 small{float:right;font-weight:400;color:var(--muted)}
+.bar{display:flex;height:.6rem;border-radius:.3rem;overflow:hidden;border:1px solid var(--line);margin-bottom:.4rem}
+.bar i{background:var(--c)}.bar i.b-todo{background:#fff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.35rem;align-items:start}
+details{background:var(--bg);border:2px solid var(--c);border-radius:.5rem;padding:.3rem .55rem}
+details.b-todo{border-color:var(--line)}
+details[open]{grid-column:1/-1}
+summary{cursor:pointer;list-style:none;font-weight:700;min-height:2.2rem;display:flex;align-items:center;gap:.3rem}
+summary::-webkit-details-marker{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ig{display:inline-block;min-height:2.4rem;line-height:2.4rem;color:#1F5FA8;font-weight:700}
+footer{max-width:40rem;margin:0 auto;padding:1rem .8rem 2rem;color:var(--muted);font-size:.85rem}
+.card h3{margin:0;font-size:1.2rem}
+.card h4{margin:.6rem 0 .1rem;font-size:.95rem;color:var(--muted)}
+.card ul{list-style:disc;padding-left:1.3rem}
+.card .chips{display:flex;flex-wrap:wrap;gap:.3rem;list-style:none;padding:0}
+.chips li{border:2px solid var(--line);border-radius:.4rem;padding:0 .5rem}
+.card details{border:0;background:none;padding:0}
+.card summary::after{content:'▾ 點開';color:#1F5FA8;font-weight:400;font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>婚禮廠商 · 工作資訊</h1>
+  <p>2027 年 4 月 17 日（六）　福容飯店 → 川門子 2F 紫豔廳</p>
+  <p>時間和內容都還是暫定。<span id="updated"></span></p>
+  <a class="ig" href="./">← 工作人員頁</a>
+</header>
+<main><ul id="list"></ul></main>
+
+<script src="../plan/plan-core.js"></script>
+<script src="data.js"></script>
+<script>
+(function(){
+'use strict';
+var C = window.CREW;
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function hm(t){ return t.replace(/^0/, ''); }
+var group = null;
+document.getElementById('list').innerHTML = C.vendors.map(function(v){
+  var html = '';
+  if (v.group !== group) { group = v.group; html += '<li><h2>' + esc(group) + '</h2></li>'; }
+  var items = v.owner ? C.items.filter(function(i){ return i.owner === v.owner; }) : [];
+  var times = v.role ? C.timeline.filter(function(r){ return r.who.indexOf(v.role) >= 0; }) : [];
+  html += '<li class="card"><div class="meta">' + esc(v.type) + '</div><h3>' + esc(v.name) + '</h3>' +
+    (v.team ? '<div>' + esc(v.team) + '</div>' : '') +
+    (v.ig ? '<a class="ig" href="' + esc(v.ig) + '" target="_blank" rel="noopener">看 IG →</a>' : '') +
+    (v.site ? '<a class="ig" href="' + esc(v.site) + '" target="_blank" rel="noopener">看官網 →</a>' : '');
+  if (items.length) html += '<h4>提供的東西</h4><ul class="chips">' + items.map(function(i){
+    return '<li>' + esc(i.name.replace('，考慮退', '')) + '</li>';
+  }).join('') + '</ul>';
+  if (times.length) html += '<details><summary>當天時間（' + times.length + ' 段，' + hm(times[0].start) + ' 開始）</summary><ul>' + times.map(function(r){
+    return '<li><strong>' + hm(r.start) + (r.end ? '–' + hm(r.end) : '') + '</strong>　' + esc(r.place) + '：' + esc(r.title) + '</li>';
+  }).join('') + '</ul></details>';
+  if (v.todo) html += '<h4>要確認</h4><ul>' + v.todo.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
+  return html + '</li>';
+}).join('');
+document.getElementById('updated').textContent = '更新：' + C.updated;
+try { if (localStorage.getItem('crew-big') === '1') document.documentElement.classList.add('big'); } catch(e){}
+})();
+</script>
+<script src="../js/backlink.js"></script>
+</body>
+</html>

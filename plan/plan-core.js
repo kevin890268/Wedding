@@ -7,7 +7,7 @@
 'use strict';
 
 /* 版本：每次出新一版的截圖前改這裡 */
-var VERSION = { name: '地圖第七版', date: '2026-12-08' };
+var VERSION = { name: '地圖第十一版', date: '2026-12-08' };
 
 /* 空拍標記。group:'bus' 的只出現在「含公車站」那張截圖 */
 var PINS = [
@@ -107,23 +107,26 @@ var DEFAULT_ITEMS = [
 
 /* 區域：用於時段高亮；foyer:true 的用梯形區的形狀 */
 var ZONES = [
-  { id:'E', label:'E 迎賓區', x:101, y:448, w:176, h:124 },
-  { id:'D', label:'D 2F 入口區', foyer:true },
+  { id:'E', label:'E 迎賓區', foyer:true },
+  { id:'D', label:'D 2F 入口', x:350, y:573, w:99, h:67 },
   { id:'F', label:'F 宴會廳', x:101, y:25, w:989, h:548, under:true },
   { id:'G', label:'G 新娘休息室', x:507, y:25, w:495, h:88 }
 ];
 
-/* 時段 × 區域（同 zone2-chuanmenzi.md §3） */
+/* 時段 × 區域：開席 12:30 以前依 zone2-chuanmenzi.md §6；T7、T8 沿用 §3 舊排法，還沒重排 */
 var AREA_NAMES = { A:'A 接駁', B:'B 停車／1F', C:'C 樓梯', D:'D 2F 入口', E:'E 迎賓區', F:'F 宴會廳', G:'G 新娘房', H:'H 送客' };
+/* 川門子的關鍵時間：工程頁和工作人員頁（crew/）共用 */
+var TIMES = { arrive:'10:00', rehearsal:'10:30', doors:'11:00', greet:'11:10', redress:'12:10', banquet:'12:30' };
 var SLOTS = [
-  { id:'T0', t:'前一天', cells:{ E:'新人送東西', F:'新人試播影片音樂' } },
-  { id:'T1', t:'09:30', cells:{ B:'禮車司機', E:'企劃布置', F:'企劃、主持、音控彩排', G:'小管家' } },
-  { id:'T2', t:'10:40', cells:{ A:'車掌、司機（去程）', B:'一樓引導就位', E:'收禮就位', F:'主持', G:'新人、新秘、伴娘' } },
-  { id:'T3', t:'11:00', cells:{ A:'下車交給引導', B:'一樓引導', C:'一樓引導、貨梯', D:'人潮最擠', E:'收禮、帶位、父母迎賓', F:'賓客入座', G:'新人待命' } },
-  { id:'T4', t:'11:30', cells:{ B:'一樓引導（遲到的人）', E:'收禮', F:'儀式？入席' } },
-  { id:'T5', t:'12:00', cells:{ D:'廁所', E:'收禮輪流用餐；13:30 點交', F:'主持、新人、服務人員', G:'新娘換裝' } },
-  { id:'T6', t:'13:45', cells:{ A:'車掌、司機（回程）', B:'一樓引導', C:'一樓引導、貨梯', D:'下樓人潮', F:'散場', G:'新娘換裝', H:'新人、父母送客' } },
-  { id:'T7', t:'14:30', cells:{ E:'物品管理收東西', F:'總召結帳', G:'收東西' } }
+  { id:'T0', t:'前一天', cells:{ E:'新人送東西（能放多少待問餐廳）' } },
+  { id:'T1', t:TIMES.arrive, cells:{ B:'禮車抵達、過火爐踩瓦片（待問餐廳）', E:'企劃布置', F:'企劃、主持、音控準備', G:'新娘穿輕婚紗到，換重婚紗（到 10:20）' } },
+  { id:'T2', t:TIMES.rehearsal, cells:{ A:'接駁車發車（台北約 10:30、高鐵約 10:40）', E:'收禮桌、背板就緒', F:'新娘穿重婚紗走主走道彩排，不能有賓客', G:'造型師待命' } },
+  { id:'T3', t:TIMES.doors, cells:{ A:'接駁下車', B:'引導（人選待定）', C:'貨梯、長輩上樓（待定）', D:'賓客進場', E:'收禮 6 人就位、父母迎賓', F:'賓客入座', G:'新娘換輕婚紗（10 分）' } },
+  { id:'T4', t:TIMES.greet, cells:{ B:'引導（人選待定）', D:'賓客進場', E:'新人在背板前迎賓、新娘發糖；收禮、發喜餅', F:'賓客入座；11:30 調酒機開' } },
+  { id:'T5', t:TIMES.redress, cells:{ D:'遲到的賓客', E:'收禮', F:'賓客入座', G:'新娘換重婚紗（10 分）' } },
+  { id:'T6', t:TIMES.banquet, cells:{ D:'廁所', E:'沒人了就收攤', F:'新娘走主走道到舞台，開席', G:'禮金收好' } },
+  { id:'T7', t:'13:45', cells:{ A:'車掌、司機（回程）', B:'一樓引導', C:'一樓引導、貨梯', D:'下樓人潮', F:'散場', G:'新娘換裝', H:'新人、父母送客' } },
+  { id:'T8', t:'14:30', cells:{ E:'物品管理收東西', F:'總召結帳', G:'收東西' } }
 ];
 
 /* ---------- 狀態（localStorage） ---------- */
@@ -281,7 +284,7 @@ function drawItem(svg, parent, it, cls){
 
 window.PLAN = {
   VERSION:VERSION, PINS:PINS, BUS_SUMMARY:BUS_SUMMARY, STOP_ROUTES:STOP_ROUTES, TABLES:TABLES, KINDS:KINDS, DEFAULT_ITEMS:DEFAULT_ITEMS,
-  FLOOR:FLOOR, LAYOUT:LAYOUT, ZONES:ZONES, AREA_NAMES:AREA_NAMES, SLOTS:SLOTS,
+  FLOOR:FLOOR, LAYOUT:LAYOUT, ZONES:ZONES, AREA_NAMES:AREA_NAMES, SLOTS:SLOTS, TIMES:TIMES,
   KEY:KEY, freshState:freshState, loadState:loadState, pinLatLng:pinLatLng,
   svgTools:svgTools, rotPt:rotPt, drawFloorBase:drawFloorBase, drawOutside:drawOutside, drawTable:drawTable, drawItem:drawItem
 };

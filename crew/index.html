@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>婚禮當天 · 工作人員</title>
+<style>
+:root{--ink:#1B2340;--paper:#F2EBDD;--card:#FFFDF8;--line:#CFC3AB;--red:#A8232E;--muted:#4A5270}
+*{box-sizing:border-box}
+html{font-size:18px}
+html.big{font-size:22px}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.6;
+  font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif}
+header,main{max-width:40rem;margin:0 auto;padding:0 .8rem}
+header{padding-top:1rem}
+h1{font-size:1.35rem;margin:0}
+header p{margin:.2rem 0;color:var(--muted);font-size:.9rem}
+h2{font-size:1rem;margin:1.1rem 0 .4rem}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:.6rem;min-height:2.8rem;padding:.3rem .7rem;cursor:pointer}
+button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;position:sticky;top:0;background:var(--paper);padding:.6rem 0;z-index:2}
+ul{list-style:none;margin:0;padding:0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:.7rem;padding:.7rem .8rem;margin-bottom:.5rem}
+.card.now{border-color:var(--red);border-width:4px}
+.card.next{border-style:dashed;border-color:var(--ink)}
+.time{font-size:1.2rem;font-weight:700;font-variant-numeric:tabular-nums}
+.flag{display:inline-block;margin-left:.5rem;padding:0 .5rem;border-radius:.4rem;font-size:.85rem;font-weight:700;background:var(--ink);color:#fff}
+.now .flag{background:var(--red)}
+.title{font-weight:700}
+.card ol{margin:.3rem 0 0;padding-left:1.4rem}
+.note{margin:.3rem 0 0;color:var(--red);font-weight:700}
+.add{margin-left:.5rem;padding:0 .4rem;border:2px dashed var(--muted);border-radius:.4rem;font-size:.8rem;font-weight:400;color:var(--muted)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:0 .7rem;margin:.2rem 0}
+dt{color:var(--muted)}
+dd{margin:0}
+.meta{color:var(--muted);font-size:.9rem}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.4rem}
+.sum button{display:flex;flex-direction:column;align-items:center;line-height:1.3;padding:.4rem}
+.sum strong{font-size:1.8rem}.sum span{font-size:.85rem}
+.b-done{--c:#1E6B3A;--bg:#DDF0E2}.b-give{--c:#1F5FA8;--bg:#E0ECF8}.b-todo{--c:#6B6353;--bg:#FFFDF8}.b-check{--c:#A8232E;--bg:#FBE3E3}
+.sum button[class^="b-"]{background:var(--bg);border-color:var(--c);color:var(--ink)}
+.sum button[aria-pressed="true"]{background:var(--c);color:#fff}
+h2 small{float:right;font-weight:400;color:var(--muted)}
+.bar{display:flex;height:.6rem;border-radius:.3rem;overflow:hidden;border:1px solid var(--line);margin-bottom:.4rem}
+.bar i{background:var(--c)}.bar i.b-todo{background:#fff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.35rem;align-items:start}
+details{background:var(--bg);border:2px solid var(--c);border-radius:.5rem;padding:.3rem .55rem}
+details.b-todo{border-color:var(--line)}
+details[open]{grid-column:1/-1}
+summary{cursor:pointer;list-style:none;font-weight:700;min-height:2.2rem;display:flex;align-items:center;gap:.3rem}
+summary::-webkit-details-marker{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ig{display:inline-block;min-height:2.4rem;line-height:2.4rem;color:#1F5FA8;font-weight:700}
+footer{max-width:40rem;margin:0 auto;padding:1rem .8rem 2rem;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>婚禮當天 · 工作人員</h1>
+  <p>2027 年 4 月 17 日（六）　福容飯店 → 川門子 2F 紫豔廳</p>
+  <p>時間和人選都還是暫定。<span id="updated"></span></p>
+  <button type="button" id="bigBtn" aria-pressed="false">字放大</button> <a class="ig" href="vendors.html">廠商資訊 →</a>
+</header>
+<main>
+  <div class="tabs" id="tabs" role="group" aria-label="要看什麼"></div>
+  <p class="meta" id="count" aria-live="polite"></p>
+  <ul id="list"></ul>
+</main>
+<footer>狀態由新人更新，這一頁只能看。</footer>
+
+<script src="../plan/plan-core.js"></script>
+<script src="data.js"></script>
+<script>
+(function(){
+'use strict';
+var C = window.CREW;
+var TABS = [ {id:'items', name:'物品'}, {id:'time', name:'時間表'}, {id:'people', name:'找誰'} ];
+var STATUS = { todo:'○ 還沒準備', book:'！待訂', ask:'？待確認', venue:'◆ 廠商或場地提供', ready:'✓ 已備好', there:'✓✓ 已放定位' };
+/* 總覽的四種顏色；每一種都同時有符號和文字，不只靠顏色分 */
+var BUCKETS = [
+  { id:'done',  name:'已備好',     sym:'✓', has:['ready','there'] },
+  { id:'give',  name:'有人提供',   sym:'◆', has:['venue'] },
+  { id:'todo',  name:'還沒準備',   sym:'○', has:['todo'] },
+  { id:'check', name:'待訂・待確認', sym:'！', has:['book','ask'] }
+];
+function bucket(i){ return BUCKETS.filter(function(b){ return b.has.indexOf(i.status) >= 0; })[0]; }
+var filter = null;
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch(e){} return null; }
+
+/* 身分篩選先不開（12/8）：一律顯示全部。roles 與 who 資料留在 data.js，之後要用再接 */
+var role = 'all';
+var tab = 'items';
+
+/* 婚禮當天才標「現在／下一件」；?now=10:35 可以預覽 */
+function nowHM(){
+  var q = /[?&]now=(\d{2}:\d{2})/.exec(location.search);
+  if (q) return q[1];
+  var p = {};
+  new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Taipei', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23' })
+    .formatToParts(new Date()).forEach(function(x){ p[x.type] = x.value; });
+  return (p.year + '-' + p.month + '-' + p.day) === C.date ? p.hour + ':' + p.minute : null;
+}
+function mine(x){ return role === 'all' || !x.who || x.who.indexOf(role) >= 0; }
+
+function timeView(){
+  var rows = C.timeline.filter(mine), now = nowHM(), cur = null, next = null;
+  if (now) rows.forEach(function(r){
+    if (r.start <= now) { if (!cur || r.start > cur) cur = r.start; }
+    else if (!next || r.start < next) next = r.start;
+  });
+  var place = null, html = '';
+  rows.forEach(function(r){
+    if (r.place !== place) { place = r.place; html += '<li><h2>' + esc(place) + '</h2></li>'; }
+    var flag = r.start === cur ? '現在' : r.start === next ? '下一件' : '';
+    html += '<li class="card' + (r.start === cur ? ' now' : r.start === next ? ' next' : '') + '">' +
+      '<div class="time">' + r.start.replace(/^0/, '') + (r.end ? '–' + r.end.replace(/^0/, '') : '') +
+      (flag ? '<span class="flag">' + flag + '</span>' : '') + '</div>' +
+      '<div class="title">' + esc(r.title) + '</div>' +
+      (r.steps ? '<ol>' + r.steps.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' : '') +
+      (r.note ? '<p class="note">' + esc(r.note) + '</p>' : '') + '</li>';
+  });
+  return { n:'共 ' + rows.length + ' 件事。開席之後的流程還沒排。', html:html };
+}
+function itemsView(){
+  var count = function(list, id){ return list.filter(function(i){ return bucket(i).id === id; }).length; };
+  var html = '<li class="sum">' + BUCKETS.map(function(b){
+    return '<button type="button" class="b-' + b.id + '" data-filter="' + b.id + '" aria-pressed="' + (filter === b.id) + '">' +
+      '<strong>' + count(C.items, b.id) + '</strong><span>' + b.sym + ' ' + b.name + '</span></button>';
+  }).join('') + '</li>';
+  var groups = [];
+  C.items.forEach(function(i){ if (groups.indexOf(i.group) < 0) groups.push(i.group); });
+  groups.forEach(function(g){
+    var all = C.items.filter(function(i){ return i.group === g; });
+    var shown = all.filter(function(i){ return !filter || bucket(i).id === filter; });
+    if (!shown.length) return;
+    var ok = count(all, 'done') + count(all, 'give');
+    html += '<li><h2>' + esc(g) + '<small>' + ok + ' / ' + all.length + ' 有著落</small></h2>' +
+      '<div class="bar" aria-hidden="true">' + BUCKETS.map(function(b){
+        var n = count(all, b.id);
+        return n ? '<i class="b-' + b.id + '" style="flex:' + n + '"></i>' : '';
+      }).join('') + '</div><div class="tiles">' + shown.map(function(i){
+        var b = bucket(i);
+        return '<details class="b-' + b.id + '"><summary><span aria-hidden="true">' + b.sym + '</span> ' + esc(i.name) +
+          '<span class="sr">（' + b.name + '）</span></summary><dl><dt>狀態</dt><dd>' + STATUS[i.status] + '</dd>' +
+          '<dt>誰準備</dt><dd>' + esc(i.owner) + '</dd><dt>給誰保管</dt><dd>' + esc(i.keeper) + '</dd>' +
+          '<dt>當天在哪</dt><dd>' + esc(i.place) + '</dd></dl>' + (i.suggest ? '<span class="add">建議補上</span>' : '') + '</details>';
+      }).join('') + '</div></li>';
+  });
+  return { n:'共 ' + C.items.length + ' 樣。點一樣看是誰的、放哪；點上面的數字只看那一類。', html:html };
+}
+function peopleView(){
+  var rows = C.people.filter(mine);
+  return { n:'', html:rows.map(function(p){
+    return '<li class="card"><div class="meta">' + esc(p.job) + '</div><div class="title">' + esc(p.name) + '</div>' +
+      (p.note ? '<div class="meta">' + esc(p.note) + '</div>' : '') +
+      (p.ig ? '<a class="ig" href="' + esc(p.ig) + '" target="_blank" rel="noopener">看 ' + esc(p.job) + ' 的 IG →</a>' : '') + '</li>';
+  }).join('') };
+}
+
+function buttons(box, list, current, pick){
+  box.innerHTML = '';
+  list.forEach(function(o){
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = o.name; b.setAttribute('aria-pressed', String(o.id === current));
+    b.onclick = function(){ pick(o.id); draw(); box.querySelectorAll('button')[list.indexOf(o)].focus(); };
+    box.appendChild(b);
+  });
+}
+function draw(){
+  buttons($('tabs'), TABS, tab, function(id){ tab = id; });
+  var v = tab === 'time' ? timeView() : tab === 'items' ? itemsView() : peopleView();
+  $('count').textContent = v.n; $('list').innerHTML = v.html;
+}
+function setBig(on){ document.documentElement.classList.toggle('big', on); $('bigBtn').setAttribute('aria-pressed', String(on)); }
+$('list').addEventListener('click', function(e){
+  var b = e.target.closest('[data-filter]');
+  if (!b) return;
+  var id = b.getAttribute('data-filter');
+  filter = filter === id ? null : id; draw();
+  $('list').querySelector('[data-filter="' + id + '"]').focus();
+});
+$('bigBtn').onclick = function(){ var on = !document.documentElement.classList.contains('big'); setBig(on); store('crew-big', on ? '1' : ''); };
+$('updated').textContent = '更新：' + C.updated;
+setBig(store('crew-big') === '1');
+setInterval(function(){ if (tab === 'time') draw(); }, 60000);
+draw();
+})();
+</script>
+<script src="../js/backlink.js"></script>
+</body>
+</html>
