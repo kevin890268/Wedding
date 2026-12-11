@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>凱昱今晚睡哪裡？ · 2027.04.17</title>
+<meta name="description" content="高凱昱與鄭采蕙的婚禮小遊戲：回得好有床睡">
+<meta name="theme-color" content="#F2EBDD">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:#F2EBDD;color:#1B2340;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.6;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+main{max-width:460px;margin:0 auto;padding:0 14px}
+h1,h2{font-family:"Noto Serif TC",serif;letter-spacing:.08em;font-weight:600}
+[hidden]{display:none!important}
+button,.btn{font:inherit;color:inherit;cursor:pointer;min-height:48px;border-radius:999px;border:1px solid #1B234033;background:#fff;padding:10px 22px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.primary{background:#1B2340;border-color:#1B2340;color:#F2EBDD;font-weight:700}
+.center{text-align:center;padding-top:36px}
+.center h1{font-size:28px}
+.center p{margin:14px 0;font-size:17px}
+.draft{display:inline-block;font-size:13px;color:#C7343F;border:1px solid #C7343F66;border-radius:999px;padding:2px 12px;margin-bottom:16px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
+canvas{display:block;margin:8px auto}
+.bar{position:sticky;top:0;background:#F2EBDD;padding:10px 0 8px;border-bottom:1px solid #1B234022;z-index:5}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:15px}
+.row b{font-size:17px}
+#clock{font-size:22px;font-weight:700;min-width:2.4em;text-align:right}
+.meter{height:12px;border-radius:99px;background:#1B234018;overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;background:#C7343F;transition:width .4s}
+#chat{display:flex;flex-direction:column;gap:10px;padding-top:12px}
+.scene{align-self:center;font-size:13px;color:#1B2340aa;margin-top:6px}
+.msg{max-width:85%;padding:10px 15px;border-radius:18px;font-size:17px}
+.her{align-self:flex-start;background:#fff;border-bottom-left-radius:6px}
+.me{align-self:flex-end;background:#1B2340;color:#F2EBDD;border-bottom-right-radius:6px}
+.pet{align-self:center;font-size:14px;background:#7FA86A2e;border-radius:12px;padding:6px 12px;text-align:center}
+#replies{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+#replies button{border-radius:16px;justify-content:flex-start;text-align:left;font-size:17px}
+#replies .primary{justify-content:center;border-radius:999px}
+</style>
+</head>
+<body>
+<main>
+  <section id="start" class="center">
+    <span class="draft">試玩版 · 題目還是草稿</span>
+    <h1>凱昱今晚睡哪裡？</h1>
+    <canvas data-turtle width="150" height="100" aria-hidden="true"></canvas>
+    <p>你是凱昱。采蕙傳訊息來了，挑一句回。<br>回得好有床睡，回不好……</p>
+    <div class="actions">
+      <button class="primary" id="go">開始</button>
+      <a class="btn" href="./">← 電子喜帖</a>
+    </div>
+  </section>
+
+  <section id="game" hidden>
+    <div class="bar">
+      <div class="row"><span><b>采蕙</b> · 線上　<span id="no"></span></span><span id="clock" aria-label="剩餘秒數"></span></div>
+      <div class="row"><span>生氣值</span><span id="angerNum"></span></div>
+      <div class="meter"><i id="angerBar"></i></div>
+    </div>
+    <div id="chat" aria-live="polite"></div>
+    <div id="replies"></div>
+  </section>
+
+  <section id="end" class="center" hidden>
+    <h2 id="endTitle"></h2>
+    <canvas data-turtle width="150" height="100" aria-hidden="true"></canvas>
+    <p id="endText"></p>
+    <p id="endScore"></p>
+    <div class="actions">
+      <button class="primary" id="again">再玩一次</button>
+      <a class="btn" href="./">← 電子喜帖</a>
+    </div>
+  </section>
+</main>
+
+<script>
+/* =========================================================================
+   題目區：改字只改這裡。每題三個回覆，順序固定是 [最好, 普通, 地雷]，
+   畫面上會自動洗牌。每個回覆 = [你回的話, 采蕙的反應]
+   ========================================================================= */
+var QUESTIONS = [
+  { scene:'晚上 9:30 · 剛到家', ask:'今天好累喔。', pet:'我也累，我爬了一整天', replies:[
+    ['先坐好，我倒杯水給你，慢慢講','嗯，過來坐。'],
+    ['我也超累的','現在是在比嗎？'],
+    ['那就早點睡啊','我是要你聽我講。'] ]},
+  { scene:'週六中午', ask:'午餐我都可以。', pet:'「都可以」最難了', replies:[
+    ['那去你上次說想吃的那間','你居然記得！'],
+    ['我選三間你挑','可以，勉強過關。'],
+    ['好，那就吃我想吃的','我說都可以，沒有說那個。'] ]},
+  { scene:'婚紗店 · 更衣室外', ask:'這件跟上一件，哪件好看？', pet:'我都看不出來，但我不說', replies:[
+    ['這件腰線很漂亮，上一件笑起來比較甜','你有認真看耶。'],
+    ['兩件都很好看','這個答案我聽過了。'],
+    ['有差嗎？','有。差很多。'] ]},
+  { scene:'睡前', ask:'你又在滑手機。', pet:'我沒有手機，我很乖', replies:[
+    ['放下了。你剛剛想講什麼？','就是想跟你聊天嘛。'],
+    ['再一分鐘就好','我開始計時了。'],
+    ['你剛剛不是也在滑','好，你今天很會。'] ]},
+  { scene:'樓下傳來音樂', ask:'垃圾車來了！', pet:'跑快點，我幫不上忙', replies:[
+    ['我去！你坐著','路上小心，英雄。'],
+    ['等我找一下拖鞋','它快開走了啦。'],
+    ['明天再丟啦','你昨天也這樣說。'] ]},
+  { scene:'電腦前', ask:'喜帖我改到第八版了，你覺得哪版好？', pet:'我只在乎有沒有畫到我', replies:[
+    ['第八版，字距看起來舒服多了','你看得出來？不錯喔。'],
+    ['最後這版吧','你只看了最後這版吧。'],
+    ['不是都一樣嗎','……我改了三個晚上。'] ]},
+  { scene:'週日下午', ask:'下次出去玩，你想去哪？', pet:'上次你們沒帶我喔', replies:[
+    ['再出門玩一次，這次照你想吃的排','好，我現在就開始查。'],
+    ['你決定就好','又是我決定。'],
+    ['在家就很好啦','那你跟沙發去玩。'] ]},
+  { scene:'婚禮前一晚', ask:'明天我哭到妝花掉怎麼辦？', pet:'我會假裝沒看到', replies:[
+    ['我幫你擋鏡頭，擦完再笑給我看','……現在就想哭了。'],
+    ['新秘會幫你補','是沒錯啦。'],
+    ['那你忍一下','你自己忍忍看。'] ]}
+];
+var PER_ROUND = 8, SECONDS = 20, START = 40;
+var CHANGE = { best:-8, ok:3, bad:18, timeout:15 };
+</script>
+<script>
+(function(){
+'use strict';
+/* 跟首頁那隻烏龜同一個畫法（js/book.js 的 drawTurtle） */
+function drawTurtle(c,cx,cy,r){
+  c.fillStyle='#7FA86A';
+  [[-1,.10],[1,.10],[-1,.62],[1,.62]].forEach(function(f){
+    c.save(); c.translate(cx+f[0]*r*.86, cy+r*(f[1]-.34)); c.rotate(f[0]*0.5);
+    c.beginPath(); c.ellipse(0,0,r*.30,r*.17,0,0,7); c.fill(); c.restore();
+  });
+  c.beginPath(); c.moveTo(cx-r*.92,cy-r*.06); c.lineTo(cx-r*1.24,cy+r*.04); c.lineTo(cx-r*.92,cy+r*.16); c.closePath(); c.fill();
+  c.beginPath(); c.ellipse(cx+r*1.02,cy-r*.20,r*.30,r*.25,-0.2,0,7); c.fill();
+  c.strokeStyle='#1B2340'; c.lineWidth=Math.max(2,r*.055); c.lineCap='round';
+  c.beginPath(); c.arc(cx+r*1.14,cy-r*.30,r*.075,Math.PI*1.15,Math.PI*1.85); c.stroke();
+  c.beginPath(); c.arc(cx+r*.92,cy-r*.32,r*.065,Math.PI*1.15,Math.PI*1.85); c.stroke();
+  c.beginPath(); c.arc(cx+r*1.06,cy-r*.11,r*.10,Math.PI*.15,Math.PI*.85); c.stroke();
+  c.fillStyle='rgba(224,128,120,.5)';
+  c.beginPath(); c.ellipse(cx+r*1.26,cy-r*.16,r*.07,r*.045,0,0,7); c.fill();
+  c.fillStyle='#4E7A4A'; c.beginPath(); c.ellipse(cx,cy,r,r*.80,0,0,7); c.fill();
+  c.fillStyle='#3C6139'; c.beginPath(); c.ellipse(cx,cy,r*.995,r*.795,0,Math.PI,Math.PI*2); c.fill();
+  c.strokeStyle='rgba(28,44,26,.55)'; c.lineJoin='round';
+  c.beginPath(); c.ellipse(cx,cy,r*.44,r*.36,0,0,7); c.stroke();
+  for(var i=0;i<6;i++){
+    var a=i/6*Math.PI*2+.5;
+    c.beginPath(); c.moveTo(cx+Math.cos(a)*r*.44,cy+Math.sin(a)*r*.36);
+    c.lineTo(cx+Math.cos(a)*r*.97,cy+Math.sin(a)*r*.78); c.stroke();
+  }
+}
+document.querySelectorAll('[data-turtle]').forEach(function(cv){ drawTurtle(cv.getContext('2d'),70,52,44); });
+
+var $=function(id){ return document.getElementById(id); };
+var deck, at, anger, good, left, timer;
+
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function show(id){ ['start','game','end'].forEach(function(s){ $(s).hidden = s!==id; }); window.scrollTo(0,0); }
+function add(cls,text){
+  var d=document.createElement('div'); d.className=cls; d.textContent=text; $('chat').appendChild(d); return d;
+}
+function button(text,cls,fn){
+  var b=document.createElement('button'); b.className=cls; b.textContent=text; b.onclick=fn; $('replies').appendChild(b); return b;
+}
+function paint(){ $('angerBar').style.width=anger+'%'; $('angerNum').textContent=anger; }
+function toBottom(){ window.scrollTo(0,document.body.scrollHeight); }
+
+function start(){
+  deck=shuffle(QUESTIONS.slice()).slice(0,PER_ROUND); at=0; anger=START; good=0;
+  $('chat').textContent=''; paint(); show('game'); ask();
+}
+function ask(){
+  var q=deck[at];
+  $('no').textContent=(at+1)+' / '+deck.length;
+  add('scene',q.scene); add('msg her',q.ask);
+  $('replies').textContent='';
+  shuffle([0,1,2]).forEach(function(i){ button(q.replies[i][0],'',function(){ answer(i); }); });
+  left=SECONDS; $('clock').textContent=left;
+  clearInterval(timer);
+  timer=setInterval(function(){
+    if(document.hidden) return;           /* 切出去看別的東西時不扣時間 */
+    left--; $('clock').textContent=left;
+    if(left<=0) answer(-1);
+  },1000);
+  if(at>0) toBottom();
+}
+function answer(i){
+  clearInterval(timer); $('clock').textContent='';
+  var q=deck[at], key=['best','ok','bad'][i]||'timeout';
+  anger=Math.max(0,Math.min(100,anger+CHANGE[key])); if(i===0) good++;
+  if(i<0){ add('scene','已讀不回'); add('msg her','人呢？'); }
+  else { add('msg me',q.replies[i][0]); add('msg her',q.replies[i][1]); }
+  add('pet','🐢 '+q.pet);
+  paint(); $('replies').textContent='';
+  var last = at===deck.length-1 || anger>=100;
+  button(last?'看今晚睡哪':'下一句','primary',function(){ if(last) finish(); else { at++; ask(); } });
+  toBottom();
+}
+function finish(){
+  var r = anger<=30 ? ['今晚有床睡！','采蕙：「好啦，過來。」　烏龜：「我就知道。」']
+        : anger<=65 ? ['今晚睡沙發','采蕙：「被子幫你放在沙發上了。」']
+        :             ['今晚跟烏龜擠','烏龜：「我房間很小喔，進來吧。」'];
+  $('endTitle').textContent=r[0]; $('endText').textContent=r[1];
+  $('endScore').textContent='生氣值 '+anger+'　·　答到心坎 '+good+' 題';
+  show('end');
+}
+$('go').onclick=start; $('again').onclick=start;
+})();
+</script>
+<script src="js/backlink.js"></script>
+</body>
+</html>
