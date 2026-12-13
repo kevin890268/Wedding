@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>換你當新郎｜凱昱 ＆ 采蕙</title>
+<style>
+:root{--ink:#1B2340;--paper:#F2EBDD;--red:#C7343F;--card:#fffaf0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 "Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+main{max-width:480px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:30px;margin:6px 0 14px;text-align:center}
+.center{text-align:center}.muted{opacity:.65;font-size:14px}
+.tale{margin:12px 4px}
+.when{text-align:center;font-size:19px;margin:8px 0 22px;padding:14px;border-top:1px solid #0003;border-bottom:1px solid #0003}
+.goal{text-align:center;margin-top:18px}
+button{font:inherit;color:inherit;cursor:pointer;border:2px solid var(--ink);background:var(--card);border-radius:16px;padding:11px 14px;min-height:48px}
+.primary{display:block;width:100%;margin-top:18px;background:var(--ink);color:#fff;border-radius:999px}
+.chip{display:block;width:100%;margin-top:8px;text-align:left}
+.bar{position:sticky;top:0;background:var(--paper);padding:8px 0 10px;border-bottom:1px solid #0002;z-index:1}
+.row{display:flex;justify-content:space-between;align-items:baseline}
+.meter{display:grid;grid-template-columns:5em 1fr 2.4em;gap:8px;align-items:center;font-size:14px;margin-top:5px}
+.track{height:10px;border-radius:9px;background:#0001;overflow:hidden}
+.fill{height:100%;background:var(--red);transition:width .5s}
+#chat{display:flex;flex-direction:column;gap:7px;margin-top:14px}
+.msg{max-width:84%;padding:8px 12px;border-radius:17px;box-shadow:0 1px 2px #0002;animation:in .25s both;word-break:break-word}
+.msg.her{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
+.msg.me{align-self:flex-end;background:#CDE6B8;border-bottom-right-radius:4px}
+.delta{align-self:center;font-size:13px;opacity:.65}
+.note{align-self:center;max-width:92%;text-align:center;font-size:15px;opacity:.7;margin:10px 0 4px;animation:in .4s both}
+#opts{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+#opts button{text-align:left}
+#opts button.primary{text-align:center}
+.item{background:var(--card);border-radius:14px;padding:10px 12px;margin-top:10px;font-size:15px}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.msg,.note{animation:none}}
+</style></head><body><main>
+<section id="screen"></section>
+<section id="game" hidden>
+<div class="bar">
+<div class="row"><b>采蕙</b><span class="muted" id="state"></span></div>
+<div class="meter"><span id="mname"></span><div class="track"><div class="fill" id="fill"></div></div><span id="val"></span></div>
+</div>
+<div id="chat"></div>
+<div id="opts"></div>
+</section>
+</main>
+<script>
+(function(){
+// k:1 = 新郎當時的回法；a = 量表加減
+var CH=[
+ {
+  "tag": "第 1 章・交往前",
+  "title": "紅蘿蔔危機",
+  "when": "一開始，只是每天聊天。",
+  "story": [
+   "還沒在一起，你們每天都聊，常常聊到捨不得停。",
+   "中午，你很自然地傳了張午餐照給她。",
+   "照片裡有好多紅蘿蔔。"
+  ],
+  "goal": "目標：<b>逗她笑</b>",
+  "meter": "她的笑意",
+  "start": 30,
+  "up": true,
+  "status": "線上",
+  "turns": [
+   {
+    "note": "她很快就已讀回你。",
+    "her": [
+     "這個是午餐～？",
+     "這個紅蘿蔔",
+     "讓我有點害怕🤣🤣🤣"
+    ],
+    "opts": [
+     {
+      "t": "很好吃欸",
+      "a": 5,
+      "k": 1,
+      "r": [
+       "哈哈哈哈🤣",
+       "沒辦法"
+      ]
+     },
+     {
+      "t": "那我幫你把它消滅",
+      "a": 10,
+      "r": [
+       "哈哈哈哈你好忙",
+       "沒辦法"
+      ]
+     },
+     {
+      "t": "挑食喔",
+      "a": 0,
+      "r": [
+       "被發現了🤣",
+       "沒辦法"
+      ]
+     }
+    ]
+   },
+   {
+    "note": "原來她不太敢吃紅蘿蔔。",
+    "her": [
+     "我對紅蘿蔔有陰影",
+     "能不吃就不吃🤣🤣🤣"
+    ],
+    "opts": [
+     {
+      "t": "但五顏六色的",
+      "a": 0,
+      "k": 1,
+      "r": [
+       "是沒錯",
+       "配色比較好看"
+      ]
+     },
+     {
+      "t": "紅蘿蔔很營養欸",
+      "a": -5,
+      "r": [
+       "你好像長輩🤣"
+      ]
+     },
+     {
+      "t": "好，那我們都不要吃",
+      "a": 10,
+      "r": [
+       "真的嗎🤣🤣"
+      ]
+     }
+    ]
+   },
+   {
+    "note": "話題差不多了，你還想多聊一下。",
+    "her": [
+     "但是可以用其他代替🤣"
+    ],
+    "opts": [
+     {
+      "t": "那以後餐桌上沒有紅蘿蔔了嗎",
+      "a": 10,
+      "k": 1,
+      "r": [
+       "哈哈哈哈",
+       "不會吧🤣🤣🤣",
+       "你喜歡吃？"
+      ]
+     },
+     {
+      "t": "那用南瓜代替",
+      "a": 5,
+      "r": [
+       "這個可以🤣"
+      ]
+     },
+     {
+      "t": "下次拍沒有紅蘿蔔的給你",
+      "a": 10,
+      "r": [
+       "很貼心喔🤣"
+      ]
+     }
+    ]
+   }
+  ],
+  "ending": "那時候還沒在一起，他已經聊到「以後」了。"
+ },
+ {
+  "tag": "第 2 章・交往中",
+  "title": "你都在打遊戲",
+  "when": "<b>2023/10/22</b><br>在一起了。",
+  "story": [
+   "那時候你們各住各的。見不到面的日子，聊天就像約會。",
+   "昨天她打給你，你嘴上一直嗯嗯嗯，心思卻都在遊戲裡。",
+   "今天中午，你還很大聲地宣布：<br><b>「我今天要用力打遊戲了」</b>",
+   "下午四點多，你聊別的事聊得很起勁。她越看越不是滋味。"
+  ],
+  "goal": "目標：<b>別讓她覺得被晾著</b>",
+  "meter": "她的火氣",
+  "start": 50,
+  "up": false,
+  "status": "線上",
+  "turns": [
+   {
+    "note": "手機一直震，是她傳來的訊息。",
+    "her": [
+     "你都不跟我聊天",
+     "都偷偷跑去打遊戲",
+     "我的意思是",
+     "你看",
+     "你都有時間打遊戲",
+     "就是沒時間跟我聊天！"
+    ],
+    "opts": [
+     {
+      "t": "啊你也不想和我聊天",
+      "a": 10,
+      "k": 1,
+      "r": [
+       "不",
+       "是你！！",
+       "你都在打遊戲！"
+      ]
+     },
+     {
+      "t": "打完這場就陪你",
+      "a": 10,
+      "r": [
+       "又是打完這場",
+       "你都在打遊戲！"
+      ]
+     },
+     {
+      "t": "我有在聽啊",
+      "a": 10,
+      "r": [
+       "那我剛剛說什麼？",
+       "你都在打遊戲！"
+      ]
+     }
+    ]
+   },
+   {
+    "note": "你很想否認，但中午那句「用力打遊戲」還在上面，一滑就看得到。",
+    "her": [
+     "我昨天打給你",
+     "你心思就都在遊戲上啊啊啊啊"
+    ],
+    "opts": [
+     {
+      "t": "我沒有～～～",
+      "a": 10,
+      "k": 1,
+      "r": [
+       "有～～～～",
+       "還說沒有!!!!!!"
+      ]
+     },
+     {
+      "t": "昨天那場不能中離啦",
+      "a": 5,
+      "r": [
+       "所以我可以中離？"
+      ]
+     },
+     {
+      "t": "好啦今天不打了",
+      "a": -15,
+      "r": [
+       "真的假的"
+      ]
+     }
+    ]
+   },
+   {
+    "note": "過了十分鐘，她沒再傳訊息。這句要是沒接好，今晚可能就聊不下去了。",
+    "her": [
+     "所以你到底想不想陪我聊天？"
+    ],
+    "opts": [
+     {
+      "t": "啊我就在等你陪我聊到睡覺啊～",
+      "a": -15,
+      "k": 1,
+      "r": [
+       "（貼圖）",
+       "（貼圖）"
+      ]
+     },
+     {
+      "t": "那你陪我一起打",
+      "a": 10,
+      "r": [
+       "我才不要"
+      ]
+     },
+     {
+      "t": "好，手機給你保管",
+      "a": -10,
+      "r": [
+       "這還差不多"
+      ]
+     }
+    ]
+   }
+  ],
+  "ending": "原來他是在等她陪聊。"
+ },
+ {
+  "tag": "第 3 章・籌備中",
+  "title": "過年誰開車",
+  "when": "<b>2025/11/28</b><br>窗邊的夕陽，他開口了。<br>接下來，換籌備婚禮。",
+  "story": [
+   "過年快到了，兩邊的家都要跑，車只有一台，還得帶一隻烏龜。",
+   "誰開車、怎麼走，你們討論了一整個早上。"
+  ],
+  "goal": "目標：<b>接住她的「:)」</b>",
+  "meter": "她的火氣",
+  "start": 50,
+  "up": false,
+  "status": "線上",
+  "turns": [
+   {
+    "note": "她先開口了。",
+    "her": [
+     "我還有機車喔:)",
+     "原本不就打算要騎車嗎~"
+    ],
+    "opts": [
+     {
+      "t": "那你的烏龜放小箱放機車上",
+      "a": 10,
+      "k": 1,
+      "r": [
+       "他會爬出來",
+       "無法控制",
+       "我可是試過的"
+      ]
+     },
+     {
+      "t": "好啊我騎",
+      "a": 5,
+      "r": [
+       "那烏龜誰顧 :)"
+      ]
+     },
+     {
+      "t": "天氣很冷欸",
+      "a": 5,
+      "r": [
+       "老人~~~!!!!"
+      ]
+     }
+    ]
+   },
+   {
+    "note": "路線越聊越長，她的笑臉也越來越多。",
+    "her": [
+     "為什麼不是你開 :)"
+    ],
+    "opts": [
+     {
+      "t": "好啊我開啊",
+      "a": 0,
+      "k": 1,
+      "r": [
+       "為什麼不輪流開"
+      ]
+     },
+     {
+      "t": "你開比較穩",
+      "a": 5,
+      "r": [
+       "少來 :)",
+       "為什麼不輪流開"
+      ]
+     },
+     {
+      "t": "我們抽籤",
+      "a": 5,
+      "r": [
+       "你認真？:)",
+       "為什麼不輪流開"
+      ]
+     }
+    ]
+   },
+   {
+    "note": "她那個「:)」看起來有點像在催你。",
+    "her": [
+     "所以到底怎麼開 :)"
+    ],
+    "opts": [
+     {
+      "t": "讓我開啊，給我開啊",
+      "a": -15,
+      "k": 1,
+      "r": [
+       ":))))))",
+       "那你載我上班 :)"
+      ]
+     },
+     {
+      "t": "一人一半，公平",
+      "a": -10,
+      "r": [
+       "成交"
+      ]
+     },
+     {
+      "t": "我開，你負責顧烏龜",
+      "a": -5,
+      "r": [
+       "這還可以"
+      ]
+     }
+    ]
+   }
+  ],
+  "ending": "最後你們互丟了一串貼圖。到底誰開，還是沒結論。"
+ },
+ {
+  "tag": "第 4 章・同住後",
+  "title": "高凱昱！！！",
+  "when": "<b>2026/02/28</b><br>搬進來了。",
+  "story": [
+   "你們買完東西回到家。",
+   "你把袋子往冰箱前的地上一放，就跑去看烏龜了。"
+  ],
+  "goal": "目標：<b>別讓她喊你全名</b>",
+  "meter": "她的火氣",
+  "start": 40,
+  "up": false,
+  "status": "在你背後",
+  "turns": [
+   {
+    "note": "烏龜今天很可愛。你身後傳來她的聲音。",
+    "her": [
+     "東西又放地上？"
+    ],
+    "opts": [
+     {
+      "t": "等一下啦",
+      "a": 10,
+      "k": 1,
+      "r": [
+       "你每次都等一下"
+      ]
+     },
+     {
+      "t": "我現在收",
+      "a": -10,
+      "r": [
+       "真的？"
+      ]
+     },
+     {
+      "t": "是烏龜叫我的",
+      "a": 5,
+      "r": [
+       "烏龜不會講話"
+      ]
+     }
+    ]
+   },
+   {
+    "note": "她走到檯面前，看到上面也堆了不少東西。",
+    "her": [
+     "檯面上也都被你放滿了！"
+    ],
+    "opts": [
+     {
+      "t": "很不寫實欸",
+      "a": 10,
+      "k": 1,
+      "r": [
+       "哪裡不寫實！"
+      ]
+     },
+     {
+      "t": "我有分類放欸",
+      "a": 10,
+      "r": [
+       "分類放在地上？"
+      ]
+     },
+     {
+      "t": "好，檯面我整理",
+      "a": -10,
+      "r": [
+       "現在、馬上"
+      ]
+     }
+    ]
+   },
+   {
+    "note": "她深吸一口氣。",
+    "her": [
+     "高凱昱!!!!!!!"
+    ],
+    "opts": [
+     {
+      "t": "感覺都是我的錯",
+      "a": -5,
+      "k": 1,
+      "r": [
+       "XD"
+      ]
+     },
+     {
+      "t": "辛苦了，剩下的我來",
+      "a": -15,
+      "r": [
+       "這還差不多"
+      ]
+     },
+     {
+      "t": "先看一下烏龜嘛",
+      "a": 15,
+      "r": [
+       "高！凱！昱！"
+      ]
+     }
+    ]
+   }
+  ],
+  "ending": "這段是你們聊婚前影片時，她寫下的劇情。他看完回：「感覺都是我的錯」。"
+ }
+];
+var c,i,me,log,results,single;
+function $(id){return document.getElementById(id)}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function clamp(v){return Math.max(0,Math.min(100,v))}
+function sign(n){return n>0?'+'+n:String(n)}
+function meter(){$('fill').style.width=me+'%';$('val').textContent=me}
+function screen(){var s=$('screen');s.innerHTML='';s.hidden=false;$('game').hidden=true;window.scrollTo(0,0);return s}
+function button(parent,cls,text,fn){var b=el('button',cls);b.textContent=text;b.onclick=fn;parent.appendChild(b);return b}
+function add(cls,text){var e=el('div',cls);e.textContent=text;$('chat').appendChild(e);e.scrollIntoView({block:'nearest'})}
+
+function home(){
+  var s=screen();
+  s.appendChild(el('h1','','換你當新郎'));
+  s.appendChild(el('p','center','四年，四件事。<br>每次她開口，換你替他回。'));
+  button(s,'primary','從頭玩',function(){single=false;results=[];intro(0)}).id='go';
+  s.appendChild(el('p','center muted','或直接挑一章'));
+  CH.forEach(function(ch,n){button(s,'chip',ch.tag+'｜'+ch.title,function(){single=true;results=[];intro(n)})});
+  s.appendChild(el('p','center muted','改編自兩個人的日常對話。'));
+}
+function intro(n){
+  c=n;var ch=CH[n],s=screen();
+  s.appendChild(el('p','center muted',ch.tag));
+  s.appendChild(el('div','when',ch.when));
+  s.appendChild(el('h1','',ch.title));
+  ch.story.forEach(function(p){s.appendChild(el('p','tale',p))});
+  s.appendChild(el('p','goal',ch.goal));
+  button(s,'primary','接招',play);
+}
+function play(){
+  var ch=CH[c];i=0;me=ch.start;log=[];
+  $('screen').hidden=true;$('game').hidden=false;$('chat').innerHTML='';$('opts').innerHTML='';
+  $('mname').textContent=ch.meter;meter();window.scrollTo(0,0);ask();
+}
+function say(lines,done){
+  if(!lines.length){$('state').textContent=CH[c].status;done();return}
+  $('state').textContent=CH[c].status==='線上'?'正在輸入…':CH[c].status;
+  setTimeout(function(){add('msg her',lines[0]);say(lines.slice(1),done)},window.FAST?0:550);
+}
+function ask(){
+  var turn=CH[c].turns[i];
+  add('note',turn.note);
+  say(turn.her,function(){
+    var opts=turn.opts.slice();
+    for(var j=opts.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1)),t=opts[j];opts[j]=opts[k];opts[k]=t}
+    opts.forEach(function(o){button($('opts'),'',o.t,function(){pick(o)}).o=o});
+    $('opts').scrollIntoView({block:'nearest'});
+  });
+}
+function pick(o){
+  $('opts').innerHTML='';
+  add('msg me',o.t);
+  me=clamp(me+o.a);meter();log.push(o);
+  add('delta',CH[c].meter+' '+sign(o.a));
+  say(o.r,function(){
+    if(++i<CH[c].turns.length){ask();return}
+    button($('opts'),'primary','看新郎當時怎麼回',reveal).scrollIntoView({block:'nearest'});
+  });
+}
+function reveal(){
+  var ch=CH[c],kv=ch.start,same=0,items=[];
+  ch.turns.forEach(function(turn,n){
+    var k=turn.opts.filter(function(o){return o.k})[0];
+    kv=clamp(kv+k.a);if(log[n]===k)same++;
+    var d=el('div','item'),a=el('div','muted'),b=el('div'),g=el('div');
+    a.textContent='她：'+turn.her[turn.her.length-1];
+    b.textContent='你：'+log[n].t+'（'+sign(log[n].a)+'）';
+    g.textContent='新郎：'+k.t+'（'+sign(k.a)+'）';
+    d.appendChild(a);d.appendChild(b);d.appendChild(g);items.push(d);
+  });
+  var diff=ch.up?me-kv:kv-me;
+  results.push({tag:ch.tag,me:me,kv:kv,diff:diff});
+  var s=screen();
+  s.appendChild(el('h1','',same===ch.turns.length?'你根本是新郎本人':diff>0?'這章你贏新郎':diff<0?'還是新郎有辦法':'跟新郎打平'));
+  s.appendChild(el('p','center',ch.meter+'：你 '+me+' · 新郎 '+kv));
+  s.appendChild(el('p','when',ch.ending));
+  items.forEach(function(d){s.appendChild(d)});
+  if(single){button(s,'primary','回首頁',home)}
+  else if(c+1<CH.length){button(s,'primary','下一章',function(){intro(c+1)})}
+  else{button(s,'primary','看總結',finish)}
+}
+function finish(){
+  var s=screen(),wins=results.filter(function(r){return r.diff>0}).length;
+  s.appendChild(el('h1','',results.every(function(r){return r.diff===0})?'你就是新郎本人吧':wins>=3?'你很會哄':wins?'有幾章贏過新郎':'還是要新郎本人來'));
+  s.appendChild(el('p','center','四章裡，你贏了 '+wins+' 章。'));
+  results.forEach(function(r){s.appendChild(el('div','item',r.tag+'<br>你 '+r.me+' · 新郎 '+r.kv))});
+  s.appendChild(el('div','when','下一章<br><b>2027/04/17</b><br>換你們來吃喜酒。'));
+  button(s,'primary','回首頁',home);
+}
+var jump=/^#ch([1-4])$/.exec(location.hash);
+if(jump){single=true;results=[];intro(jump[1]-1)}else home();
+window.addEventListener('hashchange',function(){location.reload()});
+})();
+</script><script src="js/backlink.js"></script>
+</body></html>

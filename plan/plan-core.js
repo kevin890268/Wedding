@@ -7,7 +7,7 @@
 'use strict';
 
 /* 版本：每次出新一版的截圖前改這裡 */
-var VERSION = { name: '地圖第十二版', date: '2026-12-11' };
+var VERSION = { name: '地圖第十三版', date: '2026-12-14' };
 
 /* 空拍標記。group:'bus' 的只出現在「含公車站」那張截圖 */
 var PINS = [
