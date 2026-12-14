@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>幸福拼圖小遊戲 · 2027.04.17</title>
+<meta name="description" content="高凱昱與鄭采蕙的婚禮小遊戲：把幸福拼起來">
+<meta name="theme-color" content="#E9E0CE">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:#f4ede0;color:#4a362b;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;text-align:center;padding:20px 14px calc(28px + env(safe-area-inset-bottom))}
+main{max-width:520px;margin:0 auto}
+h1{font-family:"Noto Serif TC",serif;font-size:26px;letter-spacing:.12em}
+.sub{margin:6px 0 16px;font-size:14px;color:#8a7260;line-height:1.7}
+.row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+button,a.btn{font:inherit;font-size:15px;color:#4a362b;background:#fffaf0;border:1.5px solid #d8b98a;border-radius:99px;padding:9px 18px;cursor:pointer;text-decoration:none}
+button[aria-pressed="true"]{background:#8b5e46;border-color:#8b5e46;color:#fff}
+.stats{display:flex;justify-content:space-around;font-size:14px;margin-bottom:10px}
+.stats b{font-size:20px;margin:0 4px;font-variant-numeric:tabular-nums}
+#board{display:grid;gap:3px;width:100%;aspect-ratio:1200/1008;background:#d8b98a;border:3px solid #d8b98a;border-radius:10px;overflow:hidden;touch-action:manipulation}
+#board.done{gap:0}
+.tile{border:0;border-radius:0;padding:0;background-image:url(assets/game/puzzle.jpg);background-repeat:no-repeat;position:relative;min-width:0;min-height:0}
+.tile.sel{outline:4px solid #e0607a;outline-offset:-4px;filter:brightness(1.08);z-index:1}
+#peek{display:none;width:100%;border-radius:10px;border:3px solid #d8b98a;aspect-ratio:1200/1008}
+.peeking #peek{display:block}
+.peeking #board{display:none}
+#win{display:none;margin-top:16px;background:#fffaf0;border:1.5px solid #d8b98a;border-radius:16px;padding:18px;line-height:1.9}
+#win.show{display:block}
+#win h2{font-family:"Noto Serif TC",serif;font-size:20px}
+nav{margin-top:22px}
+</style>
+</head>
+<body>
+<main>
+  <h1>幸福拼圖</h1>
+  <p class="sub">高凱昱 ＆ 鄭采蕙<br>依序點選兩塊拼圖即可交換位置，完成整張圖就過關。</p>
+
+  <div class="row" role="group" aria-label="難度">
+    <button data-n="3" aria-pressed="true">簡單 3×3</button>
+    <button data-n="4" aria-pressed="false">普通 4×4</button>
+    <button data-n="5" aria-pressed="false">挑戰 5×5</button>
+  </div>
+  <div class="stats">
+    <span>時間<b id="time">0</b>秒</span>
+    <span>步數<b id="moves">0</b></span>
+    <span id="bestWrap">最佳<b id="best">—</b></span>
+  </div>
+
+  <div id="area">
+    <div id="board" aria-label="拼圖"></div>
+    <img id="peek" src="assets/game/puzzle.jpg" alt="完成圖">
+  </div>
+
+  <div id="win" role="status">
+    <h2>恭喜完成！</h2>
+    <p id="result"></p>
+    <p>謝謝您陪我們把幸福拼起來，<br>2027.04.17 川門子，期待與您相見。</p>
+    <div class="row"><a class="btn" href="./#rsvp">前往出席回覆</a></div>
+  </div>
+
+  <div class="row">
+    <button id="hint">看完成圖</button>
+    <button id="again">重新洗牌</button>
+  </div>
+  <nav><a class="btn" href="./">← 電子喜帖</a></nav>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const board = $('board');
+let n = 3, order = [], sel = null, moves = 0, start = 0, timer = null, done = false;
+
+const bestKey = () => 'wedding-puzzle-best-' + n;
+const readBest = () => { try { return +localStorage.getItem(bestKey()) || 0; } catch { return 0; } };
+const saveBest = s => { try { localStorage.setItem(bestKey(), s); } catch {} };
+const seconds = () => start ? Math.floor((Date.now() - start) / 1000) : 0;
+
+function newGame() {
+  order = [...Array(n * n).keys()];
+  do {
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+  } while (order.filter((v, i) => v === i).length > 1);   // start well mixed
+  sel = null; moves = 0; start = 0; done = false;
+  clearInterval(timer);
+  $('time').textContent = 0; $('moves').textContent = 0;
+  $('best').textContent = readBest() ? readBest() + ' 秒' : '—';
+  $('win').classList.remove('show'); board.classList.remove('done');
+  setPeek(false);
+  board.style.gridTemplate = `repeat(${n},1fr) / repeat(${n},1fr)`;
+  board.replaceChildren(...order.map((_, i) => {
+    const b = document.createElement('button');
+    b.className = 'tile';
+    b.setAttribute('aria-label', '第 ' + (i + 1) + ' 格');
+    b.onclick = () => pick(i);
+    return b;
+  }));
+  paint();
+}
+
+function paint() {
+  [...board.children].forEach((b, i) => {
+    const v = order[i];
+    b.style.backgroundSize = `${n * 100}% ${n * 100}%`;
+    b.style.backgroundPosition = `${(v % n) / (n - 1) * 100}% ${Math.floor(v / n) / (n - 1) * 100}%`;
+    b.classList.toggle('sel', i === sel);
+  });
+}
+
+function pick(i) {
+  if (done) return;
+  if (!start) { start = Date.now(); timer = setInterval(() => $('time').textContent = seconds(), 250); }
+  if (sel === null) sel = i;
+  else if (sel === i) sel = null;
+  else {
+    [order[sel], order[i]] = [order[i], order[sel]];
+    sel = null; $('moves').textContent = ++moves;
+  }
+  paint();
+  if (order.every((v, k) => v === k)) finish();
+}
+
+function finish() {
+  done = true; clearInterval(timer);
+  const s = Math.max(1, seconds()), best = readBest();
+  if (!best || s < best) saveBest(s);
+  $('time').textContent = s; $('best').textContent = readBest() ? readBest() + ' 秒' : s + ' 秒';
+  $('result').textContent = `用時 ${s} 秒，共 ${moves} 步` + (best && s < best ? '，刷新紀錄！' : '');
+  board.classList.add('done'); $('win').classList.add('show');
+}
+
+function setPeek(on) {
+  $('area').classList.toggle('peeking', on);
+  $('hint').textContent = on ? '回到拼圖' : '看完成圖';
+}
+$('hint').onclick = () => setPeek(!$('area').classList.contains('peeking'));
+$('again').onclick = newGame;
+document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
+  n = +b.dataset.n;
+  document.querySelectorAll('[data-n]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  newGame();
+});
+newGame();
+</script>
+</body>
+</html>

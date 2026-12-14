@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>幸福魚池 · 2027.04.17</title>
+<meta name="description" content="高凱昱與鄭采蕙的婚禮小遊戲：餵魚和澤龜">
+<meta name="theme-color" content="#082b3e">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:#082b3e;color:#e8f6f8;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;text-align:center;padding:14px 12px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:560px;margin:0 auto}
+h1{font-family:"Noto Serif TC",serif;font-size:24px;letter-spacing:.12em}
+.sub{margin:4px 0 8px;font-size:12px;color:#a9cdd6;line-height:1.7}
+.stats{display:flex;justify-content:space-around;font-size:13px;margin-bottom:6px;color:#a9cdd6}
+.stats b{font-size:20px;color:#fff;margin:0 4px;font-variant-numeric:tabular-nums}
+#combo{height:22px;font-size:14px;font-weight:700;color:#ffd166}
+#pond{position:relative;height:min(62vh,520px);min-height:380px;overflow:hidden;border:2px solid #4f93a8;border-radius:16px;background:linear-gradient(#1a6b86,#0d4460 60%,#0a3049);touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer;font-family:Consolas,Menlo,"Courier New",monospace;transition:box-shadow .3s}
+#pond.fever{border-color:#ffd166;box-shadow:0 0 22px #ffd166}
+.a{position:absolute;left:0;top:0;white-space:pre;line-height:1.05;font-weight:700;text-align:left;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.5);will-change:transform}
+.pet i{font-style:normal;color:#ff5a4e}
+.gold{text-shadow:0 0 8px #ffd166}
+.food{color:#f2c879;font-size:20px}
+.food.lucky{color:#fff36b;font-size:24px;text-shadow:0 0 10px #ffd166}
+.visitor{color:#bfe3ff;font-size:15px;z-index:2}
+.fx{color:#ff9ebb;font-size:15px;z-index:3;transition:transform .9s ease-out,opacity .9s;font-family:"Microsoft JhengHei",sans-serif}
+.bubble{color:#bfe9f2;opacity:.6;font-size:14px}
+.deco{color:#4fbf8b;font-size:15px;bottom:14px;top:auto;animation:sway 3s ease-in-out infinite alternate;transform-origin:bottom}
+@keyframes sway{from{transform:skewX(-7deg)}to{transform:skewX(7deg)}}
+#sand{position:absolute;left:0;right:0;bottom:0;height:18px;overflow:hidden;white-space:nowrap;color:#d9bd85;font-size:14px;line-height:18px}
+#cover{position:absolute;inset:0;display:grid;place-items:center;background:rgba(4,24,36,.72);z-index:5;padding:14px;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;cursor:default}
+#cover[hidden]{display:none}
+#cover>div{background:#fffaf0;color:#4a362b;border-radius:18px;padding:16px;line-height:1.8;max-width:310px;font-size:14px}
+#cover h2{font-family:"Noto Serif TC",serif;font-size:20px}
+#book{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:8px}
+#book span{border:1px solid #d8b98a;border-radius:8px;padding:0 7px;font-size:12px}
+#book span.no{opacity:.4}
+.row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+button,a.btn{font:inherit;font-size:15px;color:#4a362b;background:#fffaf0;border:1.5px solid #d8b98a;border-radius:99px;padding:8px 18px;cursor:pointer;text-decoration:none}
+.solid{background:#8b5e46;border-color:#8b5e46;color:#fff}
+</style>
+</head>
+<body>
+<main>
+  <h1>幸福魚池</h1>
+  <p class="sub">高凱昱 ＆ 鄭采蕙 · 點水面撒飼料，把小魚養大！</p>
+  <div class="stats">
+    <span>時間<b id="time">45</b>秒</span>
+    <span>分數<b id="score">0</b></span>
+    <span>飼料<b id="stock">6</b></span>
+    <span>最佳<b id="best">0</b></span>
+  </div>
+  <div id="combo" role="status"></div>
+  <div id="pond" aria-label="魚池，點擊撒飼料">
+    <div id="sand">.:·.·:..·:.·..:·.:·.·:..·:.·..:·.:·.·:..·:.·..:·.:·.·:..·:.·..:·.:·.·:..·:.·..:·.:·.·:..·:.·..:·.:·.·:..</div>
+    <div id="cover">
+      <div>
+        <h2 id="coverTitle">歡迎來到魚池</h2>
+        <p id="coverText">吃飽的魚會長大，長大分數更高。<br>2.5 秒內接連餵到可累積<b>連擊</b>，8 連擊進入<b>幸福時光</b>（飼料無限）。<br>金色飼料分數 3 倍；看到<b>喜鯨</b>快點牠！<br>澤龜只吃沉到下半部的飼料。</p>
+        <div id="book"></div>
+        <div class="row">
+          <button class="solid" id="go">開始餵食</button>
+          <a class="btn" id="rsvp" href="./#rsvp" hidden>出席回覆</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row"><a class="btn" href="./">← 電子喜帖</a></div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const pond = $('pond'), ROUND = 45, MAX_FOOD = 6, COMBO_GAP = 2.5, FEVER_AT = 8, FEVER_LEN = 5;
+
+/* original text-art: r = facing right, l = facing left; grow = [meals needed, next stage] */
+const KINDS = {
+  tiny:   { name: '小魚苗', r: '><>',       l: '<><',       size: 14, speed: 96, points: 1, rest: 0.6, grow: [2, 'small'] },
+  small:  { name: '小魚',   r: '><((o>',    l: '<o))><',    size: 15, speed: 80, points: 2, rest: 0.9, grow: [3, 'fish'] },
+  fish:   { name: '大魚',   r: '>(((((o>',  l: '<o)))))<',  size: 17, speed: 64, points: 3, rest: 1.2, grow: [3, 'koi'] },
+  koi:    { name: '錦鯉',   r: '>=={{{{°>', l: '<°}}}}==<', size: 19, speed: 70, points: 5, rest: 1.4, color: '#ffd54a' },
+  turtle: {
+    name: '澤龜', size: 13, speed: 34, points: 4, rest: 1.8,
+    r: '   _.---._\n  /_|_|_|_\\    __\n<(_________)==(=o>\n   ///   \\\\\\',
+    l: '        _.---._\n __    /_|_|_|_\\\n<o=)==(_________)>\n      ///   \\\\\\'
+  }
+};
+const WHALE = { name: '喜鯨', art: '      \\ | /\n   .-------.    /|\n  /  o      \\__/ |\n  \\___~~~~   __  |\n   `-------\'   \\|' };
+const SCHOOL = [['tiny', '#d7c4ff'], ['tiny', '#a8f0d8'], ['tiny', '#ffc2d4'], ['small', '#ffe27a'], ['small', '#9fe3ff'], ['fish', '#ff9f68'], ['turtle', '#8fcf6a'], ['turtle', '#c3d65c']];
+
+let W = 0, H = 0, pets = [], foods = [], bubbles = [], visitor = null, visits = [];
+let score = 0, time = ROUND, stock = MAX_FOOD, refill = 0, combo = 0, comboLeft = 0, fever = 0, topCombo = 0;
+let playing = false, last = 0, bubbleIn = 0;
+
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.min(Math.max(v, a), Math.max(a, b));
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem('wedding-pond-' + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('wedding-pond-' + k, JSON.stringify(v)); } catch {} }
+};
+const book = new Set(store.get('book', []));
+function discover(name) { if (!book.has(name)) { book.add(name); store.set('book', [...book]); } }
+
+function sprite(cls, text, color) {
+  const el = document.createElement('div');
+  el.className = 'a ' + cls; el.textContent = text;
+  if (color) el.style.color = color;
+  pond.appendChild(el);
+  return el;
+}
+const move = o => o.el.style.transform = `translate(${o.x - o.w / 2}px,${o.y - o.h / 2}px)`;
+const remove = (list, o) => { o.el.remove(); list.splice(list.indexOf(o), 1); };
+function measure(o) { o.w = o.el.offsetWidth; o.h = o.el.offsetHeight; }
+
+/* draw a pet for its current type and direction */
+function dress(p) {
+  const k = KINDS[p.type];
+  p.el.textContent = p.dir > 0 ? k.r : k.l;
+  /* red ear stripe of the pond turtle */
+  if (p.type === 'turtle') p.el.innerHTML = p.el.innerHTML.replace(/\(=o|o=\)/, m => m.replace('=', '<i>=</i>'));
+  p.el.style.fontSize = k.size + 'px';
+  p.el.style.color = k.color || p.color;
+  p.el.classList.toggle('gold', p.type === 'koi');
+  measure(p);
+}
+function face(p, dir) { if (p.dir !== dir) { p.dir = dir; dress(p); } }
+/* turtles stay in the lower part of the pond */
+const zone = p => p.type === 'turtle' ? [H * 0.52, H - 18 - p.h / 2] : [24, H * 0.82];
+function wander(p) {
+  const [a, b] = zone(p);
+  p.goal = { x: rand(p.w / 2, W - p.w / 2), y: rand(a, b) };
+}
+function spawn() {
+  pets.forEach(p => p.el.remove());
+  pets = SCHOOL.map(([type, color]) => {
+    const p = { type, color, el: sprite('pet', ''), x: 0, y: 0, w: 0, h: 0, dir: Math.random() < 0.5 ? -1 : 1, rest: 0, meals: 0 };
+    dress(p); wander(p); p.x = p.goal.x; p.y = p.goal.y; wander(p); move(p);
+    return p;
+  });
+}
+function popText(text, x, y) {
+  const el = sprite('fx', text);
+  const px = clamp(x - el.offsetWidth / 2, 2, W - el.offsetWidth - 2);
+  /* position with left/top so the transition only covers the upward float */
+  el.style.left = px + 'px'; el.style.top = y - 16 + 'px';
+  void el.offsetWidth;
+  el.style.transform = 'translateY(-36px)'; el.style.opacity = 0;
+  setTimeout(() => el.remove(), 900);
+}
+function addFood(x, y, lucky) {
+  if (foods.length >= 24) return;
+  const f = { el: sprite(lucky ? 'food lucky' : 'food', lucky ? '@' : '*'), x: clamp(x, 6, W - 6), y: clamp(y, 10, H - 26), w: 0, h: 0, floor: 0, lucky };
+  measure(f); foods.push(f); move(f);
+}
+function drop(x, y) {
+  if (!playing) return;
+  if (visitor && Math.abs(x - visitor.x) < visitor.w / 2 + 10 && Math.abs(y - visitor.y) < visitor.h / 2 + 10) return greet();
+  if (!fever) { if (stock < 1) return popText('飼料補充中…', x, y); stock--; }
+  addFood(x, y, Math.random() < 0.1);
+  hud();
+}
+function greet() {
+  score += 15; discover(WHALE.name);
+  popText('喜鯨送禮 +15！', visitor.x, visitor.y);
+  for (let i = 0; i < 7; i++) addFood(rand(20, W - 20), rand(10, 70), i === 0);
+  visitor.el.remove(); visitor = null; hud();
+}
+function eat(p, f) {
+  remove(foods, f);
+  combo = comboLeft > 0 ? combo + 1 : 1; comboLeft = COMBO_GAP; topCombo = Math.max(topCombo, combo);
+  const mult = Math.min(4, 1 + Math.floor(combo / 4));
+  const gain = KINDS[p.type].points * mult * (f.lucky ? 3 : 1);
+  score += gain; p.meals += f.lucky ? 2 : 1; p.rest = KINDS[p.type].rest * (fever ? 0.4 : 1);
+  popText((f.lucky ? '★' : '♥') + ' +' + gain, f.x, f.y);
+  discover(KINDS[p.type].name);
+  const grow = KINDS[p.type].grow;
+  if (grow && p.meals >= grow[0]) {
+    p.type = grow[1]; p.meals = 0; dress(p); discover(KINDS[p.type].name);
+    popText(`長成${KINDS[p.type].name}了！`, p.x, p.y - 14);
+  }
+  if (combo % FEVER_AT === 0 && !fever) { fever = FEVER_LEN; pond.classList.add('fever'); popText('幸福時光！飼料無限', W / 2, H / 2); }
+  wander(p); hud();
+}
+
+function update(dt) {
+  for (const f of [...foods]) {
+    if (f.y < H - 26) f.y = Math.min(H - 26, f.y + 34 * dt);
+    else if ((f.floor += dt) > 5) { remove(foods, f); continue; }
+    move(f);
+  }
+  const claimed = new Set();
+  for (const p of pets) {
+    const k = KINDS[p.type];
+    p.rest = Math.max(0, p.rest - dt);
+    const [top, bottom] = zone(p);
+    let food = null, near = Infinity;
+    if (!p.rest) for (const f of foods) {
+      if (p.type === 'turtle' && f.y < top) continue;
+      /* prefer pellets nobody else is chasing, so the school spreads out */
+      const d = Math.hypot(f.x - p.x, f.y - p.y) + (claimed.has(f) ? 120 : 0);
+      if (d < near) { near = d; food = f; }
+    }
+    if (food) claimed.add(food);
+    /* aim the mouth (front edge) at the food, not the middle of the body */
+    let side = p.dir;
+    if (food && Math.abs(food.x - p.x) > p.w * 0.25) side = food.x > p.x ? 1 : -1;
+    if (food) face(p, side);
+    const goal = food ? { x: food.x - p.dir * p.w * 0.42, y: food.y } : p.goal;
+    goal.x = clamp(goal.x, p.w / 2, W - p.w / 2);
+    goal.y = clamp(goal.y, p.h / 2, food ? H - p.h / 2 - 8 : bottom);
+    const dx = goal.x - p.x, dy = goal.y - p.y, d = Math.hypot(dx, dy);
+    if (!food && Math.abs(dx) > 6) face(p, Math.sign(dx));
+    const step = Math.min(d, k.speed * (food ? (fever ? 2 : 1.35) : 0.55) * dt);
+    if (d > 0) { p.x += dx / d * step; p.y += dy / d * step; }
+    p.x = clamp(p.x, p.w / 2, W - p.w / 2);
+    move(p);
+    if (food) {
+      const mouth = p.x + p.dir * p.w * 0.42;
+      if (Math.abs(mouth - food.x) < 16 && Math.abs(p.y - food.y) < p.h / 2 + 6) eat(p, food);
+    } else if (d < 6) wander(p);
+  }
+  if ((bubbleIn -= dt) < 0) {
+    bubbleIn = rand(0.5, 1.3);
+    const b = { el: sprite('bubble', Math.random() < 0.6 ? 'o' : '°'), x: rand(10, W - 10), y: H - 20, w: 8, h: 16 };
+    bubbles.push(b);
+  }
+  for (const b of [...bubbles]) {
+    b.y -= 38 * dt; b.x += Math.sin(b.y / 18) * 0.4; move(b);
+    if (b.y < -10) remove(bubbles, b);
+  }
+  if (!playing) return;
+  if (visits.length && time <= visits[0]) {
+    visits.shift();
+    if (visitor) visitor.el.remove();
+    visitor = { el: sprite('visitor', WHALE.art), x: 0, y: rand(70, H * 0.45), w: 0, h: 0 };
+    measure(visitor); visitor.x = W + visitor.w / 2; move(visitor);
+  }
+  if (visitor) {
+    visitor.x -= (W + visitor.w) / 6 * dt; move(visitor);
+    if (visitor.x < -visitor.w / 2) { visitor.el.remove(); visitor = null; }
+  }
+  if (comboLeft > 0 && (comboLeft -= dt) <= 0) combo = 0;
+  if (fever && (fever = Math.max(0, fever - dt)) === 0) pond.classList.remove('fever');
+  if (stock < MAX_FOOD && (refill += dt) >= 0.7) { stock++; refill = 0; }
+  time -= dt;
+  hud();
+  if (time <= 0) finish();
+}
+
+function hud() {
+  $('time').textContent = Math.max(0, Math.ceil(time));
+  $('score').textContent = score;
+  $('stock').textContent = fever ? '∞' : stock;
+  $('combo').textContent = fever ? `✨ 幸福時光 ${Math.ceil(fever)} 秒` : combo > 1 ? `${combo} 連擊　×${Math.min(4, 1 + Math.floor(combo / 4))}` : '';
+}
+function showBook() {
+  const all = [...Object.values(KINDS).map(k => k.name), WHALE.name];
+  $('book').replaceChildren(...all.map(n => {
+    const s = document.createElement('span');
+    s.textContent = book.has(n) ? n : '？？';
+    if (!book.has(n)) s.className = 'no';
+    return s;
+  }));
+}
+function finish() {
+  playing = false; time = 0; fever = 0; combo = 0; pond.classList.remove('fever');
+  if (visitor) { visitor.el.remove(); visitor = null; }
+  const best = store.get('best', 0);
+  if (score > best) store.set('best', score);
+  $('best').textContent = Math.max(score, best);
+  const title = score >= 1200 ? '傳說級飼主' : score >= 600 ? '幸福飼育員' : score >= 250 ? '熱心餵食員' : '見習餵食員';
+  $('coverTitle').textContent = title;
+  $('coverText').textContent = `${score} 分，最高 ${topCombo} 連擊${best && score > best ? '，刷新紀錄' : ''}。2027.04.17 川門子，換我們請您吃飯！圖鑑：`;
+  showBook();
+  $('go').textContent = '再玩一次'; $('rsvp').hidden = false; $('cover').hidden = false;
+  hud();
+}
+function start() {
+  foods.forEach(f => f.el.remove()); foods = [];
+  score = 0; time = ROUND; stock = MAX_FOOD; refill = combo = comboLeft = fever = topCombo = 0;
+  visits = [rand(28, 34), rand(9, 15)];
+  playing = true; spawn(); $('cover').hidden = true; hud();
+}
+function resize() {
+  W = pond.clientWidth; H = pond.clientHeight;
+  pets.forEach(p => { p.x = clamp(p.x, p.w / 2, W - p.w / 2); p.y = Math.min(p.y, H - 30); wander(p); });
+}
+$('go').onclick = start;
+pond.addEventListener('pointerdown', e => {
+  if (e.target.closest('#cover')) return;
+  const r = pond.getBoundingClientRect();
+  drop(e.clientX - r.left - pond.clientLeft, e.clientY - r.top - pond.clientTop);
+});
+addEventListener('resize', resize);
+function frame(t) {
+  update(Math.min(0.05, (t - last) / 1000 || 0)); last = t;
+  requestAnimationFrame(frame);
+}
+['  )\n (\n  )\n (\n  )', ' (\n  )\n (\n  )', '  )\n (\n  )'].forEach((s, i) => sprite('deco', s).style.left = [6, 48, 88][i] + '%');
+resize(); spawn(); showBook(); $('best').textContent = store.get('best', 0);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

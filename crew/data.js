@@ -31,9 +31,9 @@ window.CREW = {
     { place:'福容飯店', start:'07:50', end:'08:30', title:'新娘換白紗、改髮型', who:['makeup'] },
     { place:'福容飯店', start:'07:50', end:'08:30', title:'迎娶準備', who:['family'],
       steps:['新郎下樓、帶捧花','禮車 8:20 前到、車彩佈置好','闖關和端橘子的家人就位'] },
-    { place:'福容飯店', start:'08:30', end:'08:50', title:'迎娶', who:['family','photo'],
-      steps:['男方下車','晚輩開車門、端橘子','闖關（約 12 分鐘）','新郎獻捧花'] },
-    { place:'福容飯店', start:'08:50', end:'09:05', title:'白紗拍照', who:['photo','makeup'] },
+    { place:'福容飯店', start:'08:30', end:'08:55', title:'迎娶', who:['family','photo'],
+      steps:['男方下車','晚輩開車門、端橘子','闖關（約 15 分鐘）','新郎獻捧花'] },
+    { place:'福容飯店', start:'08:55', end:'09:05', title:'白紗拍照', who:['photo','makeup'] },
     { place:'福容飯店', start:'09:05', end:'09:20', title:'拜別出門', who:['family','photo','makeup'],
       steps:['拜別父母','父親蓋頭紗','好命婆撐米篩或黑傘送上車','帶路雞上車','車開後丟扇子'] },
     { place:'路上', start:'09:20', end:T.arrive, title:'前往川門子（30–40 分鐘）', who:['family','makeup','photo','gift'] },
@@ -52,7 +52,8 @@ window.CREW = {
     { place:'川門子', start:T.redress, end:'12:20', title:'新娘換重婚紗', who:['makeup'] },
     { place:'川門子', start:T.banquet, title:'新人進場、開席', who:['mc','photo','makeup','family','helper'],
       note:'新娘休息室 → 主走道 → 舞台。' },
-    { place:'川門子', start:T.banquet, title:'收禮檯收攤', who:['gift'], note:'沒有人再來就收，之後照新人當面交代的做。' }
+    { place:'川門子', start:T.banquet, title:'收禮檯收攤', who:['gift'], note:'沒有人再來就收，之後照新人當面交代的做。' },
+    { place:'川門子', start:'15:00', title:'送客、接駁回程', who:['family','photo','helper'] }
   ],
 
   /* owner＝誰準備、keeper＝給誰保管、place＝當天在哪。
@@ -180,7 +181,7 @@ window.CREW = {
     { group:'禮服、飾品', type:'西裝', name:'華紳西裝', owner:'華紳西裝', todo:['租的那套要不要保留'] },
 
     { group:'還沒訂', type:'禮車', name:'待訂', owner:'禮車公司', todo:['2 台，8:20 前到福容','車彩已由 J2+ 提供，不用另做','車款、司機、用車時段與費用'] },
-    { group:'還沒訂', type:'接駁遊覽車', name:'待訂', todo:['桃園高鐵站、中山區圖書館確切停靠位置','車程與發車時間'] }
+    { group:'還沒訂', type:'接駁遊覽車', name:'待訂', todo:['台北車站確切停靠位置','車程與發車時間'] }
   ]
 };
 })();

@@ -47,10 +47,10 @@ window.SITE = {
      go／back 填了才會在網站顯示發車時間；沒填就只寫「確定後以 LINE 通知」。
      改了記得同步 LINE「接駁」關鍵字回覆（line/README.md §3）。 */
   shuttle: {
-    from:  '桃園高鐵站',
+    from:  '台北車站',
     meet:  null,                      // TODO 集合地點，例如 '1 樓 6 號出口'
     go:    null,                      // TODO 去程發車時間，例如 '10:40'
-    back:  null                       // TODO 回程發車時間，例如 '14:15'
+    back:  '15:00'                    // 回程發車時間（暫定）
   },
 
   /* ---------- 封面 ---------- */
