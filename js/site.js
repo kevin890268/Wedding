@@ -15,12 +15,12 @@ if (document.getElementById('cover')) document.body.classList.add('locked');
 /* ---------- 小工具 ---------- */
 function $(id) { return document.getElementById(id); }
 function pad(n) { return n < 10 ? '0' + n : '' + n; }
-/* 婚禮時刻（台北 +08:00）；time 省略時用觀禮時間 */
+/* 婚禮時刻（台北 +08:00）；time 省略時用入席時間 */
 function weddingAt(time) {
-  var t = time || D.ceremony || '11:30';
+  var t = time || D.seating || '11:30';
   return new Date(D.iso + 'T' + (t.length === 5 ? t : '11:30') + ':00+08:00');
 }
-var startAt = weddingAt(D.ceremony);
+var startAt = weddingAt(D.seating);
 var endAt   = weddingAt(D.endTime);
 var dateOK  = !isNaN(startAt.getTime());
 
@@ -100,13 +100,13 @@ var dateOK  = !isNaN(startAt.getTime());
 
   row('日期',
     '<span class="big">' + (D.display || '') + '</span>' +
-    '<span class="sub">' + [D.roc, D.weekday, D.form].filter(Boolean).join(' · ') + '</span>');
+    '<span class="sub">' + esc(D.weekday || '') + '</span>');
 
   row('時間',
-    '<span class="big">' + (D.ceremony || '') + ' 觀禮</span>' +
+    '<span class="big">' + (D.seating || '') + ' 入席</span>' +
     '<span class="sub">' + [
       D.reception ? D.reception + ' 開放入場' : '',
-      D.seating ? D.seating + ' 入席' : ''
+      D.banquet ? D.banquet + ' 開席' : ''
     ].filter(Boolean).join(' · ') + '</span>');
 
   var place = '<span class="big">' + esc(V.name || '') + (V.hall ? '　' + esc(V.hall) : '') + '</span>';
@@ -122,20 +122,18 @@ var dateOK  = !isNaN(startAt.getTime());
   row('交通', transit.length ? transit.map(esc).join('<br>') : tbd);
   row('停車', V.parking ? esc(V.parking) : tbd);
 
-  /* 接駁：發車時間定案前只說會用 LINE 通知，不放暫定時間 */
+  /* 接駁：只放預計的集合與抵達時間；集合地點定案前靜待 LINE 通知 */
   var SH = S.shuttle;
   if (SH && SH.from) {
     var route = esc(SH.from) + ' ⇄ ' + esc(V.name || '會場');
     var times = [
-      SH.go   ? '去程 ' + esc(SH.go) + ' 發車' : '',
-      SH.back ? '回程 ' + esc(SH.back) + ' 發車' : ''
+      SH.gather ? '預計 ' + esc(SH.gather) + ' 集合' : '',
+      SH.arrive ? '回程 ' + esc(SH.arrive) + ' 前抵達' + esc(SH.from) : ''
     ].filter(Boolean).join(' · ');
     var sh = '<span class="big">' + route + '</span>';
-    if (times) {
-      sh += '<span class="sub">' + times + (SH.meet ? '<br>集合地點：' + esc(SH.meet) : '') + '</span>';
-    } else {
-      sh += '<span class="sub">如需搭乘，敬請於出席回覆中登記；發車時間與集合地點確定後，我們將以 LINE 通知您</span>';
-    }
+    if (times) sh += '<span class="sub">' + times + '</span>';
+    sh += '<span class="sub">如需搭乘，敬請於出席回覆中登記；' +
+          (SH.meet ? '集合地點：' + esc(SH.meet) : '集合地點靜待 LINE 通知') + '</span>';
     row('接駁', sh);
   }
 
@@ -221,7 +219,7 @@ var dateOK  = !isNaN(startAt.getTime());
     'DTEND:' + z(isNaN(endAt.getTime()) ? new Date(startAt.getTime() + 3 * 3600e3) : endAt),
     'SUMMARY:' + title,
     'LOCATION:' + loc,
-    'DESCRIPTION:' + [D.ceremony ? D.ceremony + ' 觀禮' : '', D.seating ? D.seating + ' 入席' : ''].filter(Boolean).join('，'),
+    'DESCRIPTION:' + [D.seating ? D.seating + ' 入席' : '', D.banquet ? D.banquet + ' 開席' : ''].filter(Boolean).join('，'),
     'END:VEVENT', 'END:VCALENDAR'
   ].join('\r\n');
 
