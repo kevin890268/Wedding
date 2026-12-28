@@ -69,13 +69,13 @@ function cyl(r,h,c,x,y,z,parent=scene){
 
 /* 位置依 plan/plan-core.js 的空拍標記換算成公尺（東＝+x，北＝-z）。建築外形是暫代的方塊。 */
 const P = {
-  gate:[-20.3,46.4], park:[-70,-100], bus:[-49.7,-45], door:[-18.7,-7.2], access:[11,16]
+  gate:[-20.3,46.4], park:[-70,-100], bus:[-49.7,-45], door:[-18.7,-7.2], access:[.2,16.7]
 };
 const M = window.NEARBY, TH = -.985;                  // TH：建築長軸角度
 
 /* 外觀模型由 tools/venue3d_build.py（Blender）產生 */
 const upper = [];                                        // 2F，看室內時收起
-new GLTFLoader().load('assets/venue.glb?v=4', g=>{
+new GLTFLoader().load('assets/venue.glb?v=9', g=>{
   g.scene.traverse(o=>{
     if(o.name.startsWith('upper')) upper.push(o);
     if(o.isMesh){ o.castShadow = o.receiveShadow = true; o.material.side = THREE.DoubleSide; o.material.shadowSide = THREE.BackSide; }
@@ -102,15 +102,17 @@ box(32,.06,1.8,'#C7343F',-2,.14,F(0,345)[1],room);     // 主走道
 const S = (px,py) => [(px-392)*.263-41.3, (py-624)*.263-38.8];   // 衛星圖像素 → 公尺
 const DRIVE = [[472,948],[440,900],[392,830],[345,755],[320,705],[328,668],[348,640],[345,590],[322,520],[292,420]].map(p=>S(...p));
 const ROUTES = {
-  car:{tip:'開車：南竹路二段轉入 → 沿花園旁車道直走到後方停車場 → 走回樓梯入口 → 上 2F', pts:[...DRIVE,...[[322,520],[345,600],[362,668],[425,712]].map(p=>S(...p)),P.door], up:[8.3,-5.5], cam:[-160,125,55], at:[-40,0,-35]},
-  bus:{tip:'接駁車：下車點 → 走到樓梯入口 → 上 2F', pts:[P.bus,S(362,668),S(425,712),P.door], up:[8.3,-5.5], cam:[-90,55,35], at:[-28,0,-22]},
-  lift:{tip:'行動不便：沒有客用電梯，請告知餐廳人員，協助搭貨梯上 2F（貨梯位置待確認）', pts:[P.gate,[0,34],[11,24],P.access], up:[-3,-5], cam:[40,60,85], at:[0,3,20]}
+  car:{tip:'開車：南竹路二段轉入 → 沿花園旁車道直走到後方停車場 → 走回樓梯入口 → 上 2F', pts:[...DRIVE,...[[322,520],[345,600],[362,668],[425,712]].map(p=>S(...p)),P.door], stair:true, cam:[-160,125,55], at:[-40,0,-35]},
+  bus:{tip:'接駁車：下車點 → 走到樓梯入口 → 上 2F', pts:[P.bus,S(362,668),S(425,712),P.door], stair:true, cam:[-90,55,35], at:[-28,0,-22]},
+  lift:{tip:'行動不便：請走右側黑色建築的大門（無障礙入口）', pts:[P.gate,[0,34],[5,25],P.access], cam:[40,60,85], at:[0,3,20]}
 };
 let line=null, walker=null, curve=null, t=0;
 function clearRoute(){ [line,walker].forEach(o=>o&&scene.remove(o)); line=walker=curve=null; }
 function showRoute(r){
   clearRoute();
   const pts = r.pts.map(([x,z])=>new THREE.Vector3(x,1.2,z));
+  if(r.stair) for(const [u,v,y] of [[-12.3,12.6,1.2],[-12.3,6.2,3.4],[-14.6,5.8,3.8],[-17.6,5.8,5.6]])
+    pts.push(new THREE.Vector3(.4+.55*u-.83*v,y,-5.5+.83*u+.55*v));   // 中間上去，再轉一側上 2F
   if(r.up){ const e=pts[pts.length-1]; pts.push(new THREE.Vector3(e.x+r.up[0],6.8,e.z+r.up[1])); }
   curve = new THREE.CatmullRomCurve3(pts,false,'catmullrom',.1);
   line = new THREE.Mesh(new THREE.TubeGeometry(curve,160,.7,8),new THREE.MeshBasicMaterial({color:'#C7343F'}));
@@ -118,7 +120,7 @@ function showRoute(r){
   scene.add(line,walker); t=0;
 }
 
-const LABELS = [['車輛入口',P.gate,4],['停車場',P.park,6],['接駁車',P.bus,6],['樓梯上 2F',P.door,9],['貨梯',P.access,10],['川門子 紫艷廳 2F',[-6,-16],18],['南竹路二段',[-55,48],2],...M.n.map(([n,p])=>[n,p,7])]
+const LABELS = [['車輛入口',P.gate,4],['停車場',P.park,6],['接駁車',P.bus,6],['樓梯上 2F',P.door,9],['無障礙入口',P.access,10],['川門子 紫艷廳 2F',[-6,-16],18],['南竹路二段',[-55,48],2],...M.n.map(([n,p])=>[n,p,7])]
   .map(([text,[x,z],y])=>{ const el=document.createElement('div'); el.className='lab'; el.textContent=text; document.body.append(el); return {el,v:new THREE.Vector3(x,y,z)}; });
 
 const tip = document.getElementById('tip');

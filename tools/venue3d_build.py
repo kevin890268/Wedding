@@ -232,45 +232,90 @@ for s, v_e in ((1, 4.6), (-1, -10.6)):                     # 主屋頂
     quad([(-23.6, v_e, 10.2), (-1.8, v_e, 10.2), (-1.8, -3, 14.6), (-23.6, -3, 14.6)], SLATE, 'upper')
 for u in (-23, -2):
     face([(*L(u, 4), 10.4), (*L(u, -10), 10.4), (*L(u, -3), 14.5)], WHITE, 'upper')
-gable(-19.5, 3.0, -3, 4.3, 10.4, 14.2)
-gable(-5.2, 3.0, -3, 4.3, 10.4, 14.2)
-# 中央突出的入口山牆（二樓挑出、下面是木柱門廊）
-lbox(-12.3, 5.5, 5.0, 8.4, 3.2, 5.5, WHITE, 'upper')
-for y in (5.0, 7.7, 10.25): lbox(-12.3, 7.18, y, 8.5, .12, .3, TIMBER, 'upper')
-for k in range(5): lbox(-16.4 + k*2.05, 7.2, 5.0, .24, .12, 5.4, TIMBER, 'upper')
-for u in (-15.4, -13.35, -11.25, -9.2): lbox(u, 7.22, 8.4, .9, .1, 1.4, DGLASS, 'upper')
-gable(-12.3, 4.2, -3, 7.2, 10.4, 16.2)
-for u in (-16.2, -8.4): lbox(u, 6.9, 0, .45, .45, 5.0, WOOD)
+gable(-20.6, 2.4, -3, 4.3, 10.4, 13.8)
+gable(-4.2, 2.2, -3, 4.3, 10.4, 13.8)
+# 左翼往停車場方向延伸（依婚宴照片，牆前一整排花拱）
+lbox(-27.5, -3, 0, 9, 14, 5.3, WHITE)
+lbox(-27.5, -3, 5.3, 9, 14, 5.2, WHITE, 'upper')
+for y, g in ((0, 'base'), (2.7, 'base'), (5.0, 'base'), (7.6, 'upper'), (10.25, 'upper')):
+    lbox(-27.5, 4.08, y, 9.1, .12, .28, TIMBER, g); lbox(-27.5, -10.08, y, 9.1, .12, .28, TIMBER, g); lbox(-32.08, -3, y, .12, 14.1, .28, TIMBER, g)
+for k in range(5):
+    u = -32 + k*2.25
+    for y0, h, g in ((0, 5.3, 'base'), (5.3, 5.2, 'upper')): lbox(u, 4.1, y0, .22, .12, h, TIMBER, g)
+    if k < 4:
+        for y, g in ((3.2, 'base'), (8.1, 'upper')):
+            lbox(u + 1.1, 4.06, y, 1.0, .1, 1.5, TIMBER, g); lbox(u + 1.1, 4.13, y + .15, .75, .06, 1.2, DGLASS, g)
+for v_e in (4.6, -10.6):
+    quad([(-32.6, v_e, 10.2), (-23.6, v_e, 10.2), (-23.6, -3, 14.6), (-32.6, -3, 14.6)], SLATE, 'upper')
+face([(*L(-32, 4), 10.4), (*L(-32, -10), 10.4), (*L(-32, -3), 14.5)], WHITE, 'upper')
+gable(-27.6, 2.8, -3, 4.3, 10.4, 13.9)
 
-# 戶外樓梯
-for i in range(16):
-    v = 15.4 - i*.62; y = (i+1)*.33
-    lbox(-12.3, v, 0, 3.6, .62, y, '#4b4a4e')
-    lbox(-12.3, v + .27, y, 3.6, .1, .06, '#d8d3c8')
-    for s in (-1.95, 1.95):
-        lbox(-12.3 + s, v, y + .95, .12, .66, .12, FRAME); lbox(-12.3 + s, v, y, .08, .08, .95, FRAME)
+# 正面主樓（依婚宴照片）：二樓以上整個挑出、兩根大木柱撐著，大樓梯在底下的屋簷裡
+TU, TF, TY = -12.3, 13.0, 5.0                              # 中心 u、正面 v、挑出高度
+lbox(TU, 8.5, TY, 12.4, 9.0, 9.2, WHITE, 'upper')
+lbox(TU, 8.5, TY - .05, 12.2, 8.8, .12, '#4a3325', 'upper')      # 屋簷下天花板
+lbox(TU, 8.5, 14.2, 12.8, 9.4, .4, TIMBER, 'upper')
+for y in (5.0, 6.9, 10.4, 12.6, 14.0): lbox(TU, TF + .08, y, 12.5, .12, .3, TIMBER, 'upper')
+for k in range(7): lbox(TU - 6.1 + k*(12.2/6), TF + .08, 6.9, .22, .12, 7.2, TIMBER, 'upper')
+for du in (-2.03, 0, 2.03):
+    for y in (8.0, 11.0):
+        lbox(TU + du, TF + .1, y, 1.6, .08, 1.9, TIMBER, 'upper'); lbox(TU + du, TF + .16, y + .15, 1.35, .06, 1.6, DGLASS, 'upper')
+for side in (-1, 1):                                       # 兩邊的斜撐
+    beam((TU + side*6.0, TF + .15, 7.0), (TU + side*4.1, TF + .15, 10.3), .28, TIMBER)
+sx, sz = L(TU, TF + .3)
+text('Roseate  Garden', 1.25, (sx, sz, 5.55), '#2b2018', TH, 'upper')
+for side in (-1, 1):
+    lbox(TU + side*5.7, TF - .5, 0, .65, .65, TY, '#6e4a2f')       # 大木柱
+    lbox(TU + side*4.6, TF + 1.4, 0, .5, .5, .25, '#f2eee4'); lbox(TU + side*4.6, TF + 1.4, .25, .25, .25, 1.0, '#f2eee4'); lbox(TU + side*4.6, TF + 1.4, 1.25, .75, .75, .3, '#f2eee4')   # 白色花器
+
+# 大樓梯：中間一段上到平台，再分左右兩段上 2F
+STEP, TREAD, RISER = '#35343a', '#e6e2da', .31
+for i in range(8):                                         # 中間段
+    v = 12.4 - i*.62; y = (i+1)*RISER
+    lbox(TU, v, 0, 4.2, .62, y, STEP)
+    lbox(TU, v + .27, y, 4.2, .12, .07, TREAD)
+    for u in (-2.2, 2.2): lbox(TU + u, v, y + .95, .12, .66, .14, FRAME); lbox(TU + u, v, y, .09, .09, .95, FRAME)
+LAND = 8*RISER
+lbox(TU, 5.8, 0, 4.2, 3.3, LAND, STEP)                     # 平台
+lbox(TU, 4.16, 0, 12.2, .1, TY, '#d9d0bf')                 # 後牆
+lbox(TU, 4.24, LAND + .7, 1.4, .08, 1.5, '#c9a24a'); lbox(TU, 4.3, LAND + .82, 1.15, .04, 1.26, '#26232a')   # 牆上掛畫
+cx, cz = L(TU, 7.0); blob(cx, cz, 4.45, .42, '#e8c96a'); lbox(TU, 7.0, 4.75, .08, .08, .25, FRAME)          # 吊燈
+for side in (-1, 1):
+    for i in range(8):                                     # 左右段
+        u = TU + side*(2.1 + i*.48 + .24); y = LAND + (i+1)*RISER
+        lbox(u, 5.8, 0, .48, 2.8, y, STEP)
+        lbox(u - side*.2, 5.8, y, .1, 2.8, .07, TREAD)
+        lbox(u, 7.2, y + .95, .52, .12, .14, FRAME); lbox(u, 7.2, y, .09, .09, .95, FRAME)
 
 # ---- 草地、花圈走廊、噴水池、南瓜馬車（位置依照片推測）----
 quad([(-25, 4, .3), (-25, 21, .3), (12, 21, .3), (12, 4, .3)], '#6fa84a')
 quad([(12, 10, .32), (12, 21, .32), (24, 21, .32), (24, 10, .32)], '#c9c4b8')
-quad([(-14.1, 15.4, .34), (-14.1, 18.6, .34), (13, 18.6, .34), (13, 15.4, .34)], '#cfc7b6')
-def arch(u, v):
+quad([(-6, 11.8, .34), (-6, 14.2, .34), (16, 14.2, .34), (16, 11.8, .34)], '#a9a096')   # 沿黑色建築的石板走道
+def arch(u, v, r=1.8):
     for k in range(19):
         a = math.pi*k/18
-        x, z = L(u + random.uniform(-.15, .15), v + 1.8*math.cos(a))
-        blob(x, z, .4 + 3.2*math.sin(a)**.5, .5, random.choice(['#6f9a5c', '#5f8f4e', '#f4f1ea', '#f4f1ea', '#eeb7c2']))
-for k in range(7): arch(9 - k*3.1, 17)
+        x, z = L(u + random.uniform(-.15, .15), v + r*math.cos(a))
+        blob(x, z, .4 + 3.2*math.sin(a)**.5, .48, random.choice(['#6f9a5c', '#5f8f4e', '#f4f1ea', '#f4f1ea', '#eeb7c2']))
+for k in range(8): arch(12.4 - k*2.35, 13, 1.6)              # 花拱走道：沿黑色建築通到大樓梯
+def wall_arch(u, v):                                       # 貼著半木構牆面擺的花拱
+    for k in range(17):
+        a = math.pi*k/16
+        x, z = L(u + .75*math.cos(a), v)
+        blob(x, z, .4 + 2.7*math.sin(a)**.4, .36, random.choice(['#6f9a5c', '#5f8f4e', '#f4f1ea', '#f4f1ea', '#eeb7c2']))
+for u in (-4.4, -2.8): wall_arch(u, 4.7)
+quad([(-35, 5.3, .34), (-35, 7.9, .34), (-18.3, 7.9, .34), (-18.3, 5.3, .34)], '#a9a096')   # 左側石板路，往停車場
+for k in range(6): arch(-19.8 - k*2.35, 6.6, 1.6)
 def cyl8(u, v, y, r, h, color):
     x, z = L(u, v)
     prism([(x + r*math.cos(k*math.pi/6), z + r*math.sin(k*math.pi/6)) for k in range(12)], y, y+h, color)
 for y, r, h in ((.3, 2.0, .6), (.9, .35, 1.0), (1.9, 1.1, .25), (2.15, .22, .8), (2.95, .55, .18)):
-    cyl8(-3, 10, y, r, h, '#e9e4d8')
-x, z = L(-20, 15)                                          # 金色馬車
-blob(x, z, 2.3, 1.5, '#c9a24a'); lbox(-20, 15, 1.1, 2.6, 1.6, .35, '#a98534')
+    cyl8(-32, 19, y, r, h, '#e9e4d8')
+x, z = L(-27, 21)                                          # 金色馬車
+blob(x, z, 2.3, 1.5, '#c9a24a'); lbox(-27, 21, 1.1, 2.6, 1.6, .35, '#a98534')
 for du in (-1.1, 1.1):
     for dv in (-.95, .95):
-        lbox(-20 + du, 15 + dv, .3, 1.1, .14, 1.1, '#a98534')
-for u, v in ((-22, 8), (-22, 11), (-22, 19), (-7, 8), (1, 8), (4, 8), (7, 8), (-9, 20), (0, 20), (11, 13)):   # 細長落羽松
+        lbox(-27 + du, 21 + dv, .3, 1.1, .14, 1.1, '#a98534')
+for u, v in ((-34, 9), (-34, 13), (-24, 21), (-1.5, 8), (1, 8), (4, 8), (7, 8)):   # 細長落羽松
     x, z = L(u, v)
     box(x, z, 0, .25, .25, 3, '#8b7462')
     for k in range(4): blob(x, z, 3 + k*.9, 1.1 - k*.2, '#9fae62' if (u + v) % 2 else '#c08a4e')

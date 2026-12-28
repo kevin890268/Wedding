@@ -92,6 +92,7 @@ table.bus td:first-child{white-space:nowrap}
   </div>
   <div><span>工作用</span>
     <a href="./" aria-current="page">場地規劃</a>
+    <a href="#games">遊戲清單</a>
     <a href="snapshot.html?from=plan">截圖版</a>
     <a href="../crew/?from=plan">工作人員</a>
     <a href="../crew/vendors.html?from=plan">廠商資訊</a>
@@ -206,6 +207,38 @@ table.bus td:first-child{white-space:nowrap}
       <button class="danger" id="btnReset">全部恢復預設</button>
       <span class="muted" id="saveMsg"></span>
     </div>
+  </section>
+  <!-- ========== 4 遊戲清單與檔案位置 ========== -->
+  <section id="games">
+    <h2>④ 遊戲清單與檔案位置</h2>
+    <p class="note">路徑從網站根目錄算起（電腦上是 invitation 資料夾）。原始碼在 <a href="https://github.com/kevin890268/Wedding" target="_blank" rel="noopener">GitHub</a>。</p>
+    <div style="overflow-x:auto">
+    <table class="bus" style="min-width:640px">
+      <thead><tr><th>遊戲</th><th>玩法</th><th>檔案</th><th>狀態與入口</th></tr></thead>
+      <tbody>
+        <tr><td><a href="../match.html?from=plan"><b>幸福消消樂</b></a></td><td>滑動交換圖案，三個連線消除</td><td>match.html</td><td>上線；工程頁有入口</td></tr>
+        <tr><td><a href="../couch.html?from=plan"><b>凱昱今晚睡哪裡？</b></a></td><td>扮新郎挑一句回覆（題目是草稿）</td><td>couch.html<br>題目：檔內 QUESTIONS</td><td>上線；LINE 選單「小遊戲」＋工程頁</td></tr>
+        <tr><td><a href="../groom.html?from=plan"><b>換你當新郎</b></a></td><td>四章聊天回覆，一章三回合</td><td>groom.html<br>設計：minigame.md</td><td>上線；只有工程頁有入口</td></tr>
+        <tr><td><a href="../game.html?from=plan"><b>幸福拼圖</b></a></td><td>交換拼圖塊，3×3／4×4／5×5</td><td>game.html<br>圖：assets/game/puzzle.jpg</td><td>上線；沒有賓客入口</td></tr>
+        <tr><td><a href="../feed.html?from=plan"><b>幸福魚池</b></a></td><td>45 秒撒飼料養魚和澤龜</td><td>feed.html</td><td>上線；沒有賓客入口</td></tr>
+        <tr><td><a href="../seek.html?from=plan"><b>紅蘿蔔危機</b></a></td><td>午餐桌上找 5 樣東西</td><td>seek.html</td><td>上線；沒有賓客入口</td></tr>
+        <tr><td><b>新郎夢遊中</b></td><td>點場景機關，帶夢遊的新郎走到 2F 樓梯口</td><td>sleepwalk.html</td><td>製作中；只在本機，還沒上線</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <h3 class="sub-h">網站結構</h3>
+    <table class="bus">
+      <tbody>
+        <tr><td>賓客頁面</td><td>index.html（繪本邀請函）、info.html（婚禮資訊）、invite.html（電子喜帖）、seating.html（查座位）、venue3d.html（3D 動線）</td></tr>
+        <tr><td>工作頁面</td><td>plan/（工程頁）、plan/snapshot.html（截圖版）、crew/（工作人員、廠商）</td></tr>
+        <tr><td>文案與設定</td><td>data.js、crew/data.js、plan/plan-core.js、seating-data.js</td></tr>
+        <tr><td>程式與樣式</td><td>js/、css/main.css</td></tr>
+        <tr><td>素材</td><td>assets/photos/、assets/game/、assets/venue.glb、assets/venue-stairs.jpg</td></tr>
+        <tr><td>LINE 官方帳號</td><td>line/（設定步驟、圖文選單）</td></tr>
+        <tr><td>工具</td><td>tools/（3D 模型、桌次、圖文選單、祝福牆後端）</td></tr>
+        <tr><td>紀錄</td><td>WORKLOG.md、README.md、minigame.md、day-of.md</td></tr>
+      </tbody>
+    </table>
   </section>
 </main>
 
